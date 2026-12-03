@@ -3939,10 +3939,13 @@ if (S !== 'dollroom' || P.v !== 'my') return;
 const d = new Date(), p2 = n => String(n).padStart(2, '0');
 keepPhoto(() => dmMyRoom() + dmMyDolls(0), d, `냠냠곰편의점_내방_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.png`, '내 방');
 }
+const DM_VC = { x: 250, w: 150, h: 58, gap: 12 };
+const dmViewZs = (id, z) => { const zs = z === 'b' ? [] : ['l', 'm', 's', 'g'].filter(q => dmSizes(id).includes(q)); return zs.length > 1 ? zs : []; };
+const dmViewY = (n, i) => 330 - (n * DM_VC.h + (n - 1) * DM_VC.gap) / 2 + i * (DM_VC.h + DM_VC.gap);
 function dmView(id, z) {
-const r0 = RT, j = HT_PH[DM_SAY++ % HT_PH.length], d = AC_DOLL_BY[id], ph = JP.ph[j];
+const zs = dmViewZs(id, z), r0 = RT, j = HT_PH[DM_SAY++ % HT_PH.length], d = AC_DOLL_BY[id], ph = JP.ph[j];
 SND.pop(); say(j); if (z === 'g') setTimeout(() => SND.jingle(), 400);
-POP = { note: 1, shk: z === 'g' ? r0 + 0.3 : null, draw() { const u = Math.min(1, (RT - r0) / 0.18), pop = ease(clamp((RT - r0) / 0.5, 0, 1)), bob = Math.sin(RT * 3) * 4, sh = acSV().dsh[id];
+POP = { note: 1, z, shk: z === 'g' ? r0 + 0.3 : null, draw() { const u = Math.min(1, (RT - r0) / 0.18), pop = ease(clamp((RT - r0) / 0.5, 0, 1)), bob = Math.sin(RT * 3) * 4, sh = acSV().dsh[id];
 let g = popBox(u, 820, 560, '').replace(/<\/g>$/, '');
 g += R(500, 100, 280, 52, z === 'g' ? '#CFE8FF' : z === 'l' ? HONEY : z === 's' ? '#BFE3F2' : '#F7B7C8', { rx: 26, sw: 3 }) + K(640, 137, z === 'g' ? '스노우볼' : AC_SZ[z][2] + ' 인형', { fs: 30, c: BROWN });
 if (z === 'g') g += acGlobe(id, 640, 470, 1.5 * AC_SZ.g[3], d[1], RT, acShake(this.shk));
@@ -3951,9 +3954,13 @@ else g += `<circle cx="640" cy="340" r="${f1(150 * pop)}" fill="${sh ? '#FFF3C4'
 if (sh) [[470, 230], [810, 220], [480, 440], [800, 450]].forEach(([x, y], i) => g += acSpark(x, y, 1.2, RT * 3 + i * 1.3));
 g += K(640, 514, acZName(id, z), { fs: 32, c: BROWN });
 g += R(410, 536, 460, 70, '#FFFFFF', { rx: 22, sw: 2.4 }) + J(640, 570, j + '!', { fs: j.length > 8 ? 22 : 26, c: RED }) + K(640, 596, ph ? ph.ko : '', { fs: 16, c: '#8A6A4A' });
-g += K(640, 628, z === 'g' ? '스노우볼을 누르면 흔들려요 · 바깥을 누르면 닫혀요' : '인형을 누르면 또 말해요 · 바깥을 누르면 닫혀요', { fs: 14, c: '#B8A890' });
+zs.forEach((q, i) => { const y = dmViewY(zs.length, i), on = q === z;
+g += R(DM_VC.x, y, DM_VC.w, DM_VC.h, on ? (q === 'g' ? '#CFE8FF' : HONEY) : '#FFFFFF', { rx: 20, sw: on ? 3.6 : 2.4, st: on ? OUT : '#C9A86A' }) + K(DM_VC.x + DM_VC.w / 2, y + 38, AC_SZ[q][2], { fs: q === 'g' ? 23 : 26, c: on ? BROWN : '#8A6A4A' }); });
+g += K(640, 628, (z === 'g' ? '스노우볼을 누르면 흔들려요' : '인형을 누르면 또 말해요') + (zs.length ? ' · 왼쪽 단추 = 다른 크기' : '') + ' · 바깥을 누르면 닫혀요', { fs: 14, c: '#B8A890' });
 return g + '</g>'; },
-tap(x, y) { if (x > 230 && x < 1050 && y > 80 && y < 640) { if (z === 'g' && y < 500) { this.shk = RT; SND.jingle(); } else if (y < 500) say(j); return; } POP = null; SND.tap(); } };
+tap(x, y) { const ci = zs.findIndex((q, i) => x >= DM_VC.x - 8 && x <= DM_VC.x + DM_VC.w + 8 && y >= dmViewY(zs.length, i) - 6 && y <= dmViewY(zs.length, i) + DM_VC.h + 6);
+if (ci >= 0) { if (zs[ci] !== z) dmView(id, zs[ci]); return; }
+if (x > 230 && x < 1050 && y > 80 && y < 640) { if (z === 'g' && y < 500) { this.shk = RT; SND.jingle(); } else if (y < 500) say(j); return; } POP = null; SND.tap(); } };
 }
 const DM_LOBBY = [[340, '인형 선반', '모은 인형 · 세트 완성', 'shelf', '#BFE3F2'], [940, '내 방 꾸미기', '인형을 끌어다 꾸며요', 'my', '#BFE3F2']];
 const dmFromName = () => ({ arcade: '오락실', hotel: '호텔', htcloset: '옷장' })[P.from] || '호텔';
@@ -4506,6 +4513,7 @@ const ws = dmWalls(); if (ws.length !== DM_WALLS.length || P.v !== 'lobby') thro
 SC_DOLLROOM.back(); HITS = []; SC_DOLLROOM.fg(); HITS.find(h => h.x === DM_LOBBY[0][0] - 210).cb(); if (P.v !== 'shelf') throw new Error('인형 방 왼쪽 문 = 선반');
 ws.forEach((x, i) => { P.wall = i; SC_DOLLROOM.back(); HITS = []; SC_DOLLROOM.fg(); }); P.wall = 0; SC_DOLLROOM.back(); HITS = []; SC_DOLLROOM.fg(); if (HITS.filter(h => h.y > 150 && h.y < 640 && h.w === DM_CW - 12).length !== 2) throw new Error('인형 방 = 모은 인형만 누름');
 AC_SIZE.forEach(([z]) => { dmView('f5', z); POP.draw(); POP.tap(640, 300); POP.draw(); }); POP = null;
+{ const zs = dmViewZs('nyam', 'm'); dmView('nyam', 'm'); POP.tap(DM_VC.x + 20, dmViewY(zs.length, zs.indexOf('g')) + 20); if (zs.length < 2 || !POP || POP.z !== 'g' || !POP.shk) throw new Error('인형 크게 보기 = 왼쪽 단추로 스노우볼'); POP.draw(); POP = null; }
 a.doll = { nyam: 1, nmom: 1, ndad: 1 }; a.dsz.nmom = { m: 1 }; a.dsz.ndad = { m: 1 }; a.dmDone = {}; SC_DOLLROOM.enter(); if (!POP || !a.dmDone.nyam) throw new Error('세트 완성 = 들어올 때 한 번'); POP.draw(); POP = null; SC_DOLLROOM.enter(); if (POP) throw new Error('세트 완성 = 한 번만');
 P.v = 'my'; a.my = []; SC_DOLLROOM.back(); HITS = []; SC_DOLLROOM.fg(); P.tab = null; const tx0 = DM_TRAY.x + DM_TRAY.a + 30; if (!dmPen(tx0, DM_TRAY.y + 30, 0)) throw new Error('내 방 = 아래 칸에서 꺼냄'); dmPen(500, 500, 1); dmPen(0, 0, 2); if (a.my.length !== 1 || a.my[0].y !== 500) throw new Error('내 방 = 끌어다 놓기'); dmPen(tx0, DM_TRAY.y + 30, 0); dmPen(0, 0, 2); if (a.my.length !== 1) throw new Error('내 방 = 한 종류 하나만(376)');
 dmPen(500, 470, 0); dmPen(0, 0, 2); if (a.my[0].z === 'm' && dmMyZs(a.my[0].id).length > 1) throw new Error('내 방 = 누르면 크기 바뀜'); dmPen(500, 470, 0); dmPen(500, 700, 1); dmPen(0, 0, 2); if (a.my.length) throw new Error('내 방 = 아래로 끌면 뺌');
