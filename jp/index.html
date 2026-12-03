@@ -677,11 +677,12 @@ const f1 = v => Math.round(v * 10) / 10;
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function txAny(font, x, y, s, o) {
 return `<text x="${f1(x)}" y="${f1(y)}" font-family="${font}" font-size="${o.fs || 26}" text-anchor="${o.a || 'middle'}" fill="${o.c || INK}"`
-+ (o.ls ? ` letter-spacing="${o.ls}"` : '') + (o.st ? ` stroke="${o.st}" stroke-width="${o.sw || 6}" stroke-linejoin="round" paint-order="stroke"` : '') + (o.op != null ? ` opacity="${o.op}"` : '') + `>${chev(esc(s), o.fs || 26)}</text>`;
++ (o.ls ? ` letter-spacing="${o.ls}"` : '') + (o.tl ? ` textLength="${o.tl}" lengthAdjust="spacingAndGlyphs"` : '') + (o.st ? ` stroke="${o.st}" stroke-width="${o.sw || 6}" stroke-linejoin="round" paint-order="stroke"` : '') + (o.op != null ? ` opacity="${o.op}"` : '') + `>${chev(esc(s), o.fs || 26)}</text>`;
 }
 const chev = (h, fs) => h.replace(/[◀▶→]/g, m => `<tspan font-family="Lilita One" font-size="${f1(fs * 1.3)}">${m === '◀' ? '&lt;' : '&gt;'}</tspan>`);
 const tx = (x, y, s, o = {}) => txAny(o.en ? 'Lilita One' : 'Jua', x, y, s, o);
 const K = tx;
+const COPY = '© 2026 zdogame · https://zdogame.com/jp';
 const J = (x, y, s, o = {}) => txAny('MPR', x, y, s, Object.assign({ fs: 18 }, o));
 const KJ = (x, y, s, o = {}) => tx(x, y, '', o).replace('></text>', '>' + String(s).split(/([\u3040-\u30ff]+)/).filter(Boolean).map(r => /[\u3040-\u30ff]/.test(r) ? `<tspan font-family="MPR">${esc(r)}</tspan>` : chev(esc(r), o.fs || 26)).join('') + '</text>');
 function dayRead(k) {
@@ -727,7 +728,7 @@ return `<rect x="${x}" y="${y + 6}" width="${w}" height="${h}" rx="${o.r || h / 
 }
 function backBtn(label, cb, ask) {
 hit(12, 10, 170, 68, ask && !NOCARD ? () => askQuit(cb) : () => { SND.tap(); cb(); });
-return `<rect x="20" y="24" width="150" height="52" rx="26" fill="#14161A" opacity=".25"/><rect x="20" y="18" width="150" height="52" rx="26" fill="${CREAM}" stroke="${OUT}" stroke-width="3.4"/><path d="M62,44 H42 M51,34 L41,44 L51,54" stroke="${RED}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` + K(112, 47, label, { fs: 23, c: BROWN }) + J(112, 63, BTN_JP.back, { fs: 13, c: '#8A6A4A' });
+return `<rect x="20" y="24" width="150" height="52" rx="26" fill="#14161A" opacity=".25"/><rect x="20" y="18" width="150" height="52" rx="26" fill="${CREAM}" stroke="${OUT}" stroke-width="3.4"/><path d="M62,44 H42 M51,34 L41,44 L51,54" stroke="${RED}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` + K(112, 47, label, { fs: 23, c: BROWN }) + J(112, 63, BTN_JP.back, { fs: 14, c: '#8A6A4A' });
 }
 const COIN = {
 stamp: 3, word: 1, quiz: 5,
@@ -1375,7 +1376,7 @@ return g + sndBtn();
 }
 function uiFoot() {
 hit(1130, 684, 150, 36, () => { SND.tap(); creditPop(); }); hit(0, 684, 190, 36, () => { SND.tap(); go('intro'); });
-return K(640, 712, '© 2026 zdogame', { fs: 15, c: '#4A3F33', st: 'rgba(255,255,255,.75)', sw: 4 }) + K(1266, 712, '자료 출처 ▶', { fs: 16, c: INK, a: 'end', st: 'rgba(255,255,255,.8)', sw: 4 }) + K(14, 712, '▶ 처음 이야기 다시 보기', { fs: 16, c: INK, a: 'start', st: 'rgba(255,255,255,.8)', sw: 4 });
+return K(640, 712, COPY, { fs: 14, c: '#4A3F33', st: 'rgba(255,255,255,.75)', sw: 4 }) + K(1266, 712, '자료 출처 ▶', { fs: 16, c: INK, a: 'end', st: 'rgba(255,255,255,.8)', sw: 4 }) + K(14, 712, '▶ 처음 이야기 다시 보기', { fs: 16, c: INK, a: 'start', st: 'rgba(255,255,255,.8)', sw: 4 });
 }
 function creditPop() {
 note(['획 순서: KanjiVG © Ulrich Apel · CC BY-SA 3.0', '낱말 뜻 · 어디서 온 말 확인: JMdict © EDRDG · CC BY-SA 4.0', '한국에서 쓰는 말: 국립국어원 표준국어대사전', '여행 한자 기준: 문부과학성 학년별 한자 배당표', '글꼴: M PLUS Rounded 1c · 주아 · Lilita One (SIL OFL 1.1)', '섬나라는 지어낸 나라예요 · 말만 일본어를 써요'], { title: '자료 출처', w: 900, fs: 23, h: 470 });
@@ -1504,7 +1505,7 @@ if (top) g += lk(() => btn(Math.max(880, shopTopX() + 316), 30, 250, 54, '계산
 if (P.say && T - P.say.t > 3.3) P.say = null;
 if (P.say) g += talk(P.say.x, P.say.y, P.say.l, P.say.t);
 g += rcptFg();
-return g + uiTop({ noTitle: true, noBand: true }) + backBtn('거리', () => goHome('shop')) + K(640, 712, '© 2026 zdogame', { fs: 15, c: '#4A3F33' });
+return g + uiTop({ noTitle: true, noBand: true }) + backBtn('거리', () => goHome('shop')) + K(640, 712, COPY, { fs: 14, c: '#4A3F33' });
 },
 };
 const SC_GRAD = {
@@ -1592,7 +1593,7 @@ const SC_PAD = {
 key: () => [P.tab, P.pg, P.hira, SV.bx, charsDone(), charsDone(1), wordsDone(), gbCount(), bpS().bat, Object.keys(SV.ph || {}).length, bpS().hr || 0].join(),
 back() {
 let g = `<rect ${FULL()} fill="#E8D9BC"/>` + pdFrame(PAD.x, PAD.y, PAD.w, PAD.h, { m: PAD.m, scr: '#FBF6EA' });
-PAD_TABS.forEach(([k, ko], i) => { const on = P.tab === k, x = PAD_TX(i); g += R(x, 52, PAD_TW, 60, on ? HONEY : '#FFFFFF', { rx: 30, sw: on ? 3.6 : 2.4, st: on ? OUT : '#C7B28E' }) + K(x + PAD_TW / 2, 86, ko, { fs: 24, c: on ? BROWN : '#A89880' }) + (k === 'talk' ? J(x + PAD_TW / 2, 104, 'かいわ', { fs: 13, c: on ? '#7A5A3A' : '#B8A890' }) : '');
+PAD_TABS.forEach(([k, ko], i) => { const on = P.tab === k, x = PAD_TX(i); g += R(x, 52, PAD_TW, 60, on ? HONEY : '#FFFFFF', { rx: 30, sw: on ? 3.6 : 2.4, st: on ? OUT : '#C7B28E' }) + K(x + PAD_TW / 2, 86, ko, { fs: 24, c: on ? BROWN : '#A89880' }) + (k === 'talk' ? J(x + PAD_TW / 2, 104, 'かいわ', { fs: 14, c: on ? '#7A5A3A' : '#B8A890' }) : '');
 if (k === 'ph' && bpGiftReady()) g += `<circle cx="${x + PAD_TW - 8}" cy="56" r="12" fill="${RED}" stroke="#fff" stroke-width="2.4"/>` + K(x + PAD_TW - 8, 62, '!', { fs: 16, c: '#fff' }); });
 g += pdCloud(1192, 80, 0.74) + bpBatArt(1048, 66);
 if (P.tab === 'chart') g += padBx();
@@ -2659,7 +2660,7 @@ g += R(1140, 100, 124, 112, '#FFFDF6', { rx: 18, sw: 3 }) + acDoll('nyam', 1176,
 g += btn(1140, 222, 124, 52, '인형 방', () => { SND.tap(); go('dollroom', { from: 'arcade' }); }, { fs: 20, col: '#DDF3EA', sh: '#9CCBBE' });
 g += btn(1140, 290, 124, 52, '교환소', () => { SND.tap(); acExOpen(); }, { fs: 20, col: '#FFE3EC', sh: '#D8A0B4' });
 if (P.say) g += talk(P.say.x, P.say.y, P.say.l, P.say.t);
-return g + acTop(0) + K(432, 714, '© 2026 zdogame', { fs: 14, c: '#4A3F33' });
+return g + acTop(0) + K(432, 714, COPY, { fs: 14, c: '#4A3F33' })
 },
 };
 const CAP_X = 330, CAP_BY = 640;
@@ -3280,6 +3281,7 @@ return g + backBtn('거리', () => goHome('hotel')) + sndBtn();
 };
 const HC_PER = 12;
 const hcList = slot => WEAR.filter(w => w[1] === slot);
+const hcWide = s => { const n = s.replace(/ /g, '').length * 11.4 + (s.split(' ').length - 1) * 4; return n > 86 ? 86 : 0; };
 const hcPos = i => [690 + (i % 6) * 92, 292 + Math.floor(i / 6) * 200];
 const hcLxOn = () => { const t = wearOn().top; return !!(t && WEAR_BY[t] && WEAR_BY[t][6]); };
 function hcBack() {
@@ -3292,7 +3294,7 @@ WEAR_SLOT.forEach(([k, l], i) => { const sel = slot === k, n = hcList(k); g += R
 g += `<defs>${NW_SIL}</defs><path d="M640,200 H1200 M640,404 H1200" stroke="#8A5A34" stroke-width="8" stroke-linecap="round"/>`;
 L.slice(pg * HC_PER, pg * HC_PER + HC_PER).forEach((w, i) => { const [x, y] = hcPos(i), has = wearHas(w[0]), cur = on[slot] === w[0], r = Math.floor(i / 6);
 g += (cur ? R(x - 43, y - 54, 86, 158, '#DDF3E4', { rx: 14, sw: 3.4, st: MINT }) : '') + `<path d="M${x},${r ? 404 : 200} v16 M${x - 26},${y - 54} q26,-24 52,0" stroke="#8A8F98" stroke-width="3" fill="none"/>`;
-g += has ? (w[6] ? '' : wearOne(w[0], x, y + 78, 0.72)) + K(x, y + 97, w[2], { fs: w[2].length > 7 ? 10 : 12, c: BROWN }) + (cur ? K(x + 30, y - 34, '✔', { fs: 20, c: MINT }) : '')
+g += has ? (w[6] ? '' : wearOne(w[0], x, y + 78, 0.72)) + K(x, y + 97, w[2], { fs: 14, c: BROWN, tl: hcWide(w[2]) }) + (cur ? K(x + 30, y - 34, '✔', { fs: 20, c: MINT }) : '')
 : w[6] ? R(x - 43, y - 54, 86, 148, '#FFF6D8', { rx: 14, sw: 2.6, st: HONEY }) + R(x - 40, y + 67, 80, 23, '#FFFFFF', { rx: 11.5, sw: 2 }) + coinArt(x - 27, y + 78.5, 8.5) + K(x + 9, y + 84, w[6].toLocaleString('en-US'), { fs: 15, c: '#8A5A00' })
 : `<g filter="url(#nwsil)" opacity=".35">${wearOne(w[0], x, y + 78, 0.72)}</g>` + K(x, y + 97, '?', { fs: 18, c: '#C7B28E' }); });
 if (pages > 1) g += R(808, 594, 60, 32, CREAM, { rx: 16, sw: 2.4 }) + K(838, 617, '◀', { fs: 18, c: BROWN }) + K(920, 618, `${pg + 1} / ${pages}`, { fs: 20, c: '#8A6A4A' }) + R(972, 594, 60, 32, CREAM, { rx: 16, sw: 2.4 }) + K(1002, 617, '▶', { fs: 18, c: BROWN });
