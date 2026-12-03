@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 960" width="1280" height="960">
+  <rect width="1280" height="960" fill="#F6EFE2"/>
+  <rect y="0" width="1280" height="640" fill="#F4ECDD"/>
+  <g fill="#EADFCB"><rect x="0" y="120" width="1280" height="6"/></g>
+  <path d="M0,640 L1280,640 L1280,960 L0,960Z" fill="#E7C9A0"/>
+  <g stroke="#D7B585" stroke-width="3"><line x1="0" y1="700" x2="1280" y2="700"/><line x1="0" y1="780" x2="1280" y2="780"/><line x1="0" y1="870" x2="1280" y2="870"/></g>
+  <rect x="0" y="628" width="1280" height="14" fill="#D9C7A8"/>
+  <!-- 창문 -->
+  <rect x="780" y="200" width="360" height="300" rx="10" fill="#FFFFFF" stroke="#CFC2AA" stroke-width="8"/>
+  <rect x="796" y="216" width="328" height="268" fill="#BFE3F5"/>
+  <path d="M796,420 Q860,360 930,410 Q1000,350 1080,405 L1124,390 L1124,484 L796,484Z" fill="#9ED37E"/>
+  <ellipse cx="880" cy="270" rx="44" ry="18" fill="#FFFFFF"/><ellipse cx="1040" cy="300" rx="36" ry="14" fill="#FFFFFF"/>
+  <line x1="960" y1="216" x2="960" y2="484" stroke="#CFC2AA" stroke-width="8"/>
+  <path d="M760,190 L800,190 Q790,360 812,520 L760,520Z" fill="#F7C9A8"/>
+  <path d="M1160,190 L1120,190 Q1130,360 1108,520 L1160,520Z" fill="#F7C9A8"/>
+  <rect x="750" y="180" width="420" height="14" rx="7" fill="#B98E60"/>
+  <!-- 선반 · 인형 -->
+  <rect x="150" y="300" width="300" height="16" rx="4" fill="#B98E60"/>
+  <g transform="translate(220,300)"><circle cx="0" cy="-40" r="28" fill="#C9A57A"/><circle cx="-20" cy="-62" r="10" fill="#C9A57A"/><circle cx="20" cy="-62" r="10" fill="#C9A57A"/><ellipse cx="0" cy="-8" rx="24" ry="18" fill="#C9A57A"/><circle cx="-9" cy="-44" r="3" fill="#3A2A1E"/><circle cx="9" cy="-44" r="3" fill="#3A2A1E"/><ellipse cx="0" cy="-34" rx="7" ry="5" fill="#EBD5B5"/></g>
+  <rect x="290" y="250" width="40" height="50" rx="4" fill="#6FA8DC"/><rect x="336" y="240" width="34" height="60" rx="4" fill="#F2B84B"/><rect x="376" y="256" width="44" height="44" rx="4" fill="#E58A8A"/>
+  <!-- 침대 -->
+  <rect x="120" y="470" width="560" height="40" rx="8" fill="#C99A68"/>
+  <rect x="120" y="400" width="30" height="200" rx="8" fill="#B98E60"/>
+  <rect x="650" y="450" width="30" height="150" rx="8" fill="#B98E60"/>
+  <rect x="150" y="440" width="500" height="60" rx="18" fill="#FFFFFF"/>
+  <path d="M260,430 L650,430 L650,540 Q650,560 630,560 L260,560Z" fill="#8FB8E8"/>
+  <g fill="#FFFFFF" opacity="0.8"><circle cx="320" cy="470" r="8"/><circle cx="400" cy="510" r="8"/><circle cx="480" cy="465" r="8"/><circle cx="560" cy="515" r="8"/><circle cx="610" cy="470" r="8"/></g>
+  <ellipse cx="200" cy="445" rx="52" ry="26" fill="#FFF7E8" stroke="#E7DCC6" stroke-width="4"/>
+  <!-- 깔개 -->
+  <ellipse cx="560" cy="790" rx="300" ry="70" fill="#F2B84B" opacity="0.85"/>
+  <ellipse cx="560" cy="790" rx="230" ry="50" fill="#F7D27E"/>
+</svg>

@@ -1,0 +1,31 @@
+{
+ "name": "곰 놀이 마을",
+ "short_name": "곰 놀이 마을",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#3A4FA8",
+ "theme_color": "#3A4FA8",
+ "icons": [
+  {
+   "src": "icon-ec100e5e-180.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-ec100e5e-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-ec100e5e-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
