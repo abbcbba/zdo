@@ -1,0 +1,31 @@
+{
+ "name": "상하이 견학",
+ "short_name": "상하이 견학",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#A9604A",
+ "theme_color": "#A9604A",
+ "icons": [
+  {
+   "src": "icon-04335d95-180.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-04335d95-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-04335d95-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
