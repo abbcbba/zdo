@@ -4219,7 +4219,7 @@ g: () => `<path d="M1010,110 C900,300 700,300 600,420 S380,560 330,680" stroke="
 + stBridge(500, 420, 580, 360) + stBridge(760, 330, 840, 330) + stBridge(490, 470, 560, 530) + stTree(250, 600) + stTree(300, 620, 0.8) + stTree(960, 150, 0.8) + stTree(1130, 600) },
 { s: [[180, 520], [400, 520], [640, 520], [880, 520], [1080, 520], [400, 290], [880, 290], [180, 290], [1060, 190]], L: [[0, 1, 2, 3, 4], [7, 5, 6], [3, 6, 8]],
 g: () => `<rect x="70" y="600" width="1140" height="60" fill="${STG.grass}"/>` + stTree(250, 410) + stTree(560, 420, 0.8) + stTree(760, 410) + stTree(1000, 400, 0.8),
-o: () => `<path d="M450,340 Q500,170 640,150 Q780,170 830,340 Z" fill="${STG.hill}" stroke="${STG.hill2}" stroke-width="4"/><path d="M560,200 Q640,150 720,200 Q700,180 640,175 Q580,180 560,200Z" fill="#FFFFFF" opacity=".85"/><path d="M482,290 H798" stroke="#8A5A34" stroke-width="5" stroke-dasharray="10 9" opacity=".45"/>` + stPortal(482, 290, -90) + stPortal(798, 290, 90) },
+tun: [482, 798, 290], o: () => `<path d="M450,340 Q500,170 640,150 Q780,170 830,340 Z" fill="${STG.hill}" stroke="${STG.hill2}" stroke-width="4"/><path d="M560,200 Q640,150 720,200 Q700,180 640,175 Q580,180 560,200Z" fill="#FFFFFF" opacity=".85"/><path d="M482,290 H798" stroke="#8A5A34" stroke-width="5" stroke-dasharray="10 9" opacity=".45"/>` + stPortal(482, 290, -90) + stPortal(798, 290, 90) },
 { s: [[340, 390], [490, 235], [790, 235], [940, 390], [790, 545], [490, 545], [1100, 300], [170, 280], [640, 390]], L: [[0, 1, 2, 3, 4, 5, 0], [7, 0, 8, 3, 6], [1, 8, 4]],
 g: () => `<ellipse cx="640" cy="390" rx="250" ry="120" fill="${STG.grass}"/>` + stTree(560, 330, 0.7) + stTree(720, 460, 0.7) + stTree(1120, 560) + stTree(200, 560, 0.9) + `<path d="M70,640 Q300,610 520,640 T1210,630" fill="none" stroke="${STG.sea}" stroke-width="16" opacity=".7"/>` },
 { s: [[170, 560], [380, 560], [600, 470], [760, 340], [860, 200], [170, 320], [390, 320], [600, 230], [400, 190]], L: [[0, 1, 2, 3, 4], [5, 6, 7, 4], [1, 6, 8]],
@@ -4303,7 +4303,7 @@ const L = P.pas || [], w = L.length * 250 + 30, x0 = 660 - w / 2;
 let g = R(x0, 88, w, 72, '#FFFFFF', { rx: 36, sw: 3, st: HONEY });
 L.forEach((p, i) => { const x = x0 + 70 + i * 250;
 if (p.done) { g += `<g opacity=".55">${stHead(p.b, x, 124, 0.78)}</g>` + E1(x + 66, 124, '✔️', 24) + K(x + 130, 131, '내렸어요', { fs: 18, c: '#A89880' }); return; }
-g += stHead(p.b, x, 124, 0.78) + R(x + 36, 98, 168, 52, '#FFF6D8', { rx: 16, sw: 2 }) + J(x + 108, 134, p.k, { fs: p.k.length > 5 ? 18 : 22, c: BROWN }) + E1(x + 184, 124, '🔊', 18);
+g += stHead(p.b, x, 124, 0.78) + R(x + 36, 98, 168, 52, '#FFF6D8', { rx: 16, sw: 2 }) + K(x + 108, 133, `「${JP.w[p.k].s}」`, { fs: JP.w[p.k].s.length > 6 ? 17 : 21, c: BROWN }) + E1(x + 184, 124, '🔊', 18);
 hit(x - 34, 88, 244, 72, () => { SND.tap(); stAsk(p); }); });
 return g;
 }
@@ -4356,7 +4356,7 @@ g += `<path d="M${ST_SX},540 V600" stroke="#5A5E66" stroke-width="6"/>` + R(ST_S
 if (pl.res) { const u = T - pl.res, wx = ST_SX + 438 + u * 150; g += pl.p.b[2](wx, 700, 1.7, 'wave');
 if (u > 0.6 && u < 2.6) g += talk(wx, 520, ['ありがとうございます', '고맙습니다'], pl.res + 0.6); }
 if (pl.wb && !(pl.nw && pl.res && T - pl.res > 1.6)) g += `<g opacity="${pl.nw && pl.res ? f1(clamp(1 - (T - pl.res - 1.2) / 0.4, 0, 1)) : 1}">${pl.wb[2](pl.nw && pl.res ? 640 - clamp((T - pl.res - 0.8) * 120, 0, 60) : 640, 712, 1.7, 'down')}</g>`;
-if (pl.nw && pl.res && T - pl.res > 1.8) g += talk(640, 520, [pl.nw.k + ' おねがいします', '새 손님이 탔어요!'], pl.res + 1.8);
+if (pl.nw && pl.res && T - pl.res > 1.8) g += talk(640, 520, ['おねがいします!', `「${JP.w[pl.nw.k].s}」 역으로 가 주세요`], pl.res + 1.8);
 if (!pl.tb) { g += R(1010, 556, 220, 132, '#B8301A', { rx: 66, st: false }) + R(1010, 548, 220, 132, '#E2584A', { rx: 66, sw: 4 }) + J(1120, 626, 'ブレーキ', { fs: 34, c: '#FFFFFF' }) + K(1120, 658, '눌러서 세워요', { fs: 16, c: '#FFE0D8' });
 hit(980, 520, 290, 200, stBrake); }
 if (pl.res) { const u = Math.min(1, (T - pl.res) / 0.25), w = ['', 'おしい', 'じょうず', 'すごい'][pl.st];
@@ -4436,7 +4436,7 @@ if (P.pl) { const pg = stPlatFg(); if (P.pl) return pg; }
 const s = stSV(); let g = stMap();
 ST_ALL.forEach(k => { g += stStation(k, !P.ride && k === s.at);
 const [x, y] = ST_POS[k]; hit(x - 64, y - 46, 128, 136, () => stTap(k)); });
-if (P.ride) { const [x, y, c, done] = stRideAt(P.ride); g += stTrain(x, y + 22, c, 1);
+if (P.ride) { const [x, y, c, done] = stRideAt(P.ride), tn = ST_MAP.tun, inT = tn && Math.abs(y - tn[2]) < 2 && x > tn[0] + 30 && x < tn[1] - 30; if (!inT) g += stTrain(x, y + 22, c, 1);
 if (done && !P.ride.end) { P.ride.end = T; stPlat(P.ride.to, c); } }
 else { const [x, y] = ST_POS[s.at]; g += stTrain(x - 84, y + 22, stNum(s.at)[0][0][1], 1); }
 if (P.arr && T - P.arr.t < 1.8) { const u = Math.min(1, (T - P.arr.t) / 0.25);
