@@ -1,4 +1,4 @@
-const C='jp-r3-33acbc8dc297', A='jp-assets';
+const C='jp-r3-e38ebfd78e03', A='jp-assets';
 const FILES=['./','index.html','manifest.webmanifest','icon-0d538242-180.png','icon-0d538242-192.png','icon-0d538242-512.png'];
 const ASSETS=[];
 let filling=null;
