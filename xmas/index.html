@@ -827,7 +827,7 @@ SCR.title = {
 world: () => cray(`<rect width="1280" height="720" fill="url(#sky)"/>` + snowDots(90, 1280, 520, 3) + moon(1080, 120, 46) + `<path d="M0 520Q320 440 640 480T1280 470V720H0Z" fill="${SNOW}"/>` + pine(110, 560, 1.5) + pine(1180, 550, 1.4) + pine(250, 520, 0.9) + pine(1040, 510, 0.9)
 + wireDeer(930, 640, 1.5) + sleigh(640, 650, 1.7) + santaC(420, 650, 1.25) + deerDudu(250, 660, 1.5)),
 ui: () => T(640, 190, '크리스마스 특별 게임', 88, { sw: 14, sc: '#fff' }) + T(640, 262, '사라진 상징 스물네 개를 되찾아요', 34, { sw: 8, sc: '#fff' }) + `<g class="pulse">${bigB('start', 640, 372, 260, doneN() ? '이어하기' : '시작')}</g>`
-+ `<g data-a="credit" class="btn"><rect x="1094" y="654" width="162" height="48" rx="24" fill="${CREAM}" ${st(3.5)}/>${T(1175, 687, '자료 출처', 24)}</g>` + T(640, 712, '© 2026 zdogame · https://zdogame.com/xmas', 14, { c: '#8A7A70' }),
++ `<g data-a="credit" class="btn"><rect x="1140" y="676" width="140" height="44" fill="#fff" opacity="0"/>${T(1250, 710, '자료 출처', 16, { a: 'end', c: '#8A7A70' })}<path d="M1256 699l7 5l-7 5Z" fill="#8A7A70"/></g>` + T(640, 712, '© 2026 zdogame · https://zdogame.com/xmas', 14, { c: '#8A7A70' }),
 };
 const INTRO = [
 { ms: 6500, fx: 'sleigh' }, { ms: 6000, fx: '' }, { ms: 7000, fx: 'sneak' }, { ms: 6000, fx: 'gasp' },
@@ -858,9 +858,11 @@ ui: () => capBox(STORY.end[P.b ? 1 : 0]) + sndB() + (P.b ? T(640, 260, '메리 �
 };
 const CAL_ORD = [7, 15, 2, 21, 11, 4, 18, 9, 24, 1, 13, 6, 20, 3, 16, 23, 10, 5, 14, 22, 8, 19, 12, 17];
 const TREE_ORN = [[620, 470], [676, 420], [640, 370], [600, 520], [700, 510], [656, 300], [628, 428], [690, 468], [612, 388], [668, 350], [584, 546], [716, 544], [650, 470], [640, 330], [664, 398], [606, 446], [694, 430], [634, 510], [672, 532], [650, 262], [622, 350], [680, 386], [648, 420], [650, 232]];
+let CAL_HIT = []; const DOOR_R = 58;
+function nearDoor(q) { let best = null, bd = DOOR_R; CAL_HIT.forEach(([n, x, y]) => { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = n; } }); return best; }
 function calScene() {
-let k = 0; const nx = nextN();
-const D = (x, y, o = {}) => { const n = CAL_ORD[k++], open = !!SV.done[n], w = (o.w || 30) * 1.25, h = (o.h || 42) * 1.25;
+let k = 0; const nx = nextN(); CAL_HIT = [];
+const D = (x, y, o = {}) => { const n = CAL_ORD[k++], open = !!SV.done[n], w = (o.w || 30) * 1.25, h = (o.h || 42) * 1.25; CAL_HIT.push([n, x, y - h / 2]);
 return `<g data-a="door:${n}" class="btn door">${door(x, y, n, open ? 'open' : 'lock', Object.assign({ art: STAGES[n] && STAGES[n].sym }, o))}${n === nx ? `<g class="hint">${twk(x + w / 2 + 6, y - h - 2, 12)}${twk(x - w / 2 - 8, y - h / 2, 8)}${twk(x + w / 2 + 10, y - 8, 7)}</g>` : ''}</g>`; };
 let g = `<rect width="1280" height="720" fill="url(#sky)"/>` + snowDots(70, 1280, 420, 5) + moon(1120, 92);
 g += `<path d="M0 330Q200 250 420 310T860 290T1280 320V720H0Z" fill="${SNOW2}"/>` + [60, 425, 895, 1220].map((x, i) => pine(x, 318 - (i % 2) * 14, 0.8)).join('');
@@ -912,10 +914,11 @@ g += `<path d="M560 430q-50 -10 -40 -56q-30 -40 16 -62q10 -46 60 -30q40 -34 76 4
 return cray(g) + T(624, 392, '펑!', 76, { c: '#E0655E', sw: 10 }); },
 ui: () => capBox(STORY.pic[P.n]) + sndB() + `<g class="pulse">${bigB('picok', 1130, 660, 200, '다음')}</g>`,
 };
-const HINT_MS = 25000, TIME_PER = 12;
+const HINT_MS = 25000, TIME_PER = 8, TIME_DIFF = 10;
+function timeArm(sec) { P.t = P.t0 = sec; timeT = setInterval(timeTick, 250); draw(); }
 function startFind(n) { const stg = STG(n), timed = n !== 'B'; go('find', { n, items: stg.items.map(it => { const sp = it.spots[Math.floor(Math.random() * it.spots.length)]; return { id: it.id, x: sp[0], y: sp[1], s: sp[2] || 1, rot: sp[3] || 0, found: 0 }; }) });
-if (timed) { P.t = P.t0 = stg.items.length * TIME_PER; timeT = setInterval(timeTick, 250); draw(); } hintArm(); }
-function timeTick() { if (S !== 'find' || P.pop || !(P.t > 0)) return; P.t -= 0.25; if (P.t > 0 && P.t <= 10 && P.t % (P.t <= 5 ? 0.5 : 1) === 0) SND.fx('tick'); const el = $('tbar'); if (el) { el.setAttribute('width', Math.max(0, 396 * P.t / P.t0).toFixed(1)); el.setAttribute('fill', P.t <= 10 ? '#E0655E' : GREEN); }
+if (timed) timeArm(stg.items.length * TIME_PER); hintArm(); }
+function timeTick() { if ((S !== 'find' && S !== 'diff') || P.pop || !(P.t > 0)) return; P.t -= 0.25; if (P.t > 0 && P.t <= 10 && P.t % (P.t <= 5 ? 0.5 : 1) === 0) SND.fx('tick'); const el = $('tbar'); if (el) { el.setAttribute('width', Math.max(0, 396 * P.t / P.t0).toFixed(1)); el.setAttribute('fill', P.t <= 10 ? '#E0655E' : GREEN); }
 if (P.t <= 0) { clearInterval(timeT); SND.fx('timeup'); P.pop = { k: 'time' }; draw(); } }
 const timeBar = () => P.t0 ? `<g style="pointer-events:none"><rect x="440" y="82" width="400" height="14" rx="7" fill="${CREAM}" ${st(3)}/><rect id="tbar" x="442" y="84" width="${Math.max(0, 396 * P.t / P.t0).toFixed(1)}" height="10" rx="5" fill="${P.t <= 10 ? '#E0655E' : GREEN}"/></g>` : '';
 function hintArm() { clearTimeout(hintT); P.hint = -1; if (P.t0) return; hintT = setTimeout(() => { const L = S === 'find' ? P.items : P.diffs; P.hint = L.findIndex(o => !o.found); if (!P.pop) draw(); }, HINT_MS); }
@@ -940,7 +943,7 @@ const CREDIT = ['상징 카드 : 한국민족문화대백과사전 · 농촌진�
 POP.credit = () => dim('popx') + `<g data-a="popx" class="popin"><rect x="190" y="130" width="900" height="460" rx="34" fill="${CREAM}" ${st(5)}/>${T(640, 200, '자료 출처', 40)}${CREDIT.map((l, i) => T(640, 258 + i * 42, l, 22)).join('')}${bigB('popx', 640, 534, 200, '닫기')}</g>`;
 POP.reset = () => dim('popx') + `<g class="popin"><rect x="380" y="220" width="520" height="280" rx="34" fill="${CREAM}" ${st(5)}/>${T(640, 300, '처음부터 다시 할까요?', 38)}${T(640, 346, '되찾은 상징이 모두 사라져요', 26)}${bigB('reset2', 520, 432, 200, '다시 하기')}${bigB('popx', 760, 432, 200, '그만두기', GREEN2)}</g>`;
 const PANE = [[30, 100], [650, 100]];
-function startDiff(n) { const stg = STAGES[n]; go('diff', { n, diffs: shuffle(stg.pool).slice(0, stg.pick).map(d => Object.assign({ found: 0 }, d)) }); hintArm(); }
+function startDiff(n) { const stg = STAGES[n]; go('diff', { n, diffs: shuffle(stg.pool).slice(0, stg.pick).map(d => Object.assign({ found: 0 }, d)) }); timeArm(stg.pick * TIME_DIFF); hintArm(); }
 SCR.diff = {
 world: () => { const stg = STG(P.n), o = {}, o0 = {}; P.diffs.forEach(d => { o[d.k] = 1; });
 if (stg.rest) stg.pool.forEach(d => { if (!o[d.k]) o[d.k] = o0[d.k] = 1; });
@@ -949,16 +952,16 @@ const h = P.diffs[P.hint];
 return `<rect width="1280" height="720" fill="#F3E7D8"/>` + PANE.map(([x, y], pi) => `<g transform="translate(${x} ${y})" class="pane"><g clip-path="url(#paneClip)">${cray(stg.scene(pi ? o : o0))}</g><rect data-a="miss" width="600" height="500" rx="22" fill="#fff" fill-opacity="0" ${st(5)}/>`
 + P.diffs.map((d, i) => d.found ? ring(d) : `<circle data-a="df:${i}" cx="${d.x}" cy="${d.y}" r="${d.r + 8}" fill="#fff" opacity="0"/>`).join('')
 + (h && !h.found ? `<g class="hint on">${twk(h.x + h.r, h.y - h.r, 13)}${twk(h.x - h.r, h.y, 9)}</g>` : '')
-+ `<rect x="20" y="-24" width="${stg.labels[pi].length * 25 + 44}" height="48" rx="24" fill="${CREAM}" ${st(4)}/>${T(42 + stg.labels[pi].length * 12.5, 10, stg.labels[pi], 26)}</g>`).join(''); },
++ (lw => `<rect x="${pi ? 580 - lw : 20}" y="-24" width="${lw}" height="48" rx="24" fill="${CREAM}" ${st(4)}/>${T((pi ? 580 - lw : 20) + lw / 2, 10, stg.labels[pi], 26)}`)(stg.labels[pi].length * 25 + 44) + `</g>`).join(''); },
 ui: () => { const L = P.diffs, x0 = 640 - (L.length - 1) * 35, nf = L.filter(d => d.found).length;
-return backB() + sndB() + pillT(640, 50, stgName(P.n)) + `<rect x="${x0 - 60}" y="624" width="${L.length * 70 + 50}" height="76" rx="38" fill="${CREAM}" ${st(4)}/>` + L.map((d, i) => `<g transform="translate(${x0 + i * 70} 662) scale(2.3)" opacity="${i < nf ? 1 : 0.28}">${sym(0, 0, 0)}</g>`).join(''); },
+return backB() + sndB() + pillT(640, 50, stgName(P.n)) + timeBar() + `<rect x="${x0 - 60}" y="624" width="${L.length * 70 + 50}" height="76" rx="38" fill="${CREAM}" ${st(4)}/>` + L.map((d, i) => `<g transform="translate(${x0 + i * 70} 662) scale(2.3)" opacity="${i < nf ? 1 : 0.28}">${sym(0, 0, 0)}</g>`).join(''); },
 };
-function diffIt(i) { const d = P.diffs[i]; if (!d || d.found) return; d.found = 1; SND.fx('ok'); hintArm(); if (P.diffs.every(o => o.found)) { draw(); setTimeout(() => { if (S === 'diff') stageClear(); }, 700); } else draw(); }
+function diffIt(i) { const d = P.diffs[i]; if (!d || d.found) return; d.found = 1; SND.fx('ok'); hintArm(); if (P.diffs.every(o => o.found)) { clearInterval(timeT); draw(); setTimeout(() => { if (S === 'diff') stageClear(); }, 700); } else draw(); }
 function shake(el) { if (!el) return; el.classList.remove('shake'); void el.getBoundingClientRect(); el.classList.add('shake'); }
 function act(a, el) {
 const [k, v] = a.split(':');
 if (k === 'snd') { SV.snd = SV.snd ? 0 : 1; SND.set(SV.snd); svSave(); if (SV.snd) SND.fx('tap'); return draw(); }
-if (P.pop) { if (k === 'retry') { SND.fx('open'); startFind(P.n); } else if (k === 'popx') { SND.fx('tap'); popClose(); } else if (k === 'tocal') { SND.fx('tap'); if (doneN() === 24 && !SV.end) { SV.end = 1; svSave(); go('end'); } else go('cal'); } else if (k === 'reset2') { SV.done = {}; SV.end = 0; SV.bonus = 0; svSave(); SND.fx('tap'); go('cal'); } return; }
+if (P.pop) { if (k === 'retry') { SND.fx('open'); S === 'diff' ? startDiff(P.n) : startFind(P.n); } else if (k === 'popx') { SND.fx('tap'); popClose(); } else if (k === 'tocal') { SND.fx('tap'); if (doneN() === 24 && !SV.end) { SV.end = 1; svSave(); go('end'); } else go('cal'); } else if (k === 'reset2') { SV.done = {}; SV.end = 0; SV.bonus = 0; svSave(); SND.fx('tap'); go('cal'); } return; }
 if (k === 'credit') { SND.fx('tap'); P.pop = { k: 'credit' }; draw(); }
 else if (k === 'start') { SND.fx('open'); doneN() ? go('cal') : introGo(0); }
 else if (k === 'skip') { SND.fx('tap'); introEnd(); }
@@ -979,16 +982,19 @@ ok: () => (S === 'find' || S === 'diff') && !P.pop,
 set() { this.k = Math.max(1, Math.min(3, this.k)); this.x = Math.min(0, Math.max(1280 * (1 - this.k), this.x)); this.y = Math.min(0, Math.max(720 * (1 - this.k), this.y)); $('world').setAttribute('transform', `translate(${this.x.toFixed(1)} ${this.y.toFixed(1)}) scale(${this.k.toFixed(3)})`); },
 reset() { this.k = 1; this.x = 0; this.y = 0; this.set(); },
 at(k2, px, py) { k2 = Math.max(1, Math.min(3, k2)); this.x = px - (px - this.x) * k2 / this.k; this.y = py - (py - this.y) * k2 / this.k; this.k = k2; this.set(); } };
+const TAP_R = 24;
 function boot() {
 svLoad(); SND.set(SV.snd);
-const svg = $('stage'), pts = new Map(); let moved = 0, multi = 0, pinch = null;
+const svg = $('stage'), pts = new Map(); let moved = 0, multi = 0, pinch = null, p0 = null;
 const pt = e => { const m = svg.getScreenCTM().inverse(); return { x: e.clientX * m.a + m.e, y: e.clientY * m.d + m.f }; };
-svg.addEventListener('pointerdown', e => { SND.init(); pts.set(e.pointerId, pt(e)); if (pts.size === 1) { moved = 0; multi = 0; } else { multi = 1; const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: Z.k }; } e.preventDefault(); });
+svg.addEventListener('pointerdown', e => { SND.init(); pts.set(e.pointerId, pt(e)); if (pts.size === 1) { moved = 0; multi = 0; p0 = pt(e); } else { multi = 1; const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: Z.k }; } e.preventDefault(); });
 svg.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const old = pts.get(e.pointerId), now = pt(e); pts.set(e.pointerId, now);
 if (pts.size >= 2 && pinch && Z.ok()) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); Z.at(pinch.k * d / Math.max(pinch.d, 1), (a.x + b.x) / 2, (a.y + b.y) / 2); }
-else if (pts.size === 1) { moved += Math.hypot(now.x - old.x, now.y - old.y); if (Z.k > 1 && moved > 12 && Z.ok()) { Z.x += now.x - old.x; Z.y += now.y - old.y; Z.set(); } } });
+else if (pts.size === 1) { moved = Math.max(moved, Math.hypot(now.x - p0.x, now.y - p0.y)); if (Z.k > 1 && moved > TAP_R && Z.ok()) { Z.x += now.x - old.x; Z.y += now.y - old.y; Z.set(); } } });
 const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
-if (e.type === 'pointerup' && !multi && moved <= 12) { const el = document.elementFromPoint(e.clientX, e.clientY), t = el && el.closest && el.closest('[data-a]'); if (t) act(t.getAttribute('data-a'), t); } };
+if (e.type === 'pointerup' && !multi && moved <= TAP_R) { const el = document.elementFromPoint(e.clientX, e.clientY); let t = el && el.closest && el.closest('[data-a]');
+if (S === 'cal' && !P.pop && (!t || t.classList.contains('door'))) { const n = nearDoor(pt(e)); t = n ? svg.querySelector(`[data-a="door:${n}"]`) : t; }
+if (t) act(t.getAttribute('data-a'), t); } };
 svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
 svg.addEventListener('wheel', e => { if (!Z.ok()) return; const q = pt(e); Z.at(Z.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), q.x, q.y); e.preventDefault(); }, { passive: false });
 window.__game = { peek: c => eval(c) };
