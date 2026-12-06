@@ -4598,9 +4598,9 @@ return Array.from({ length: n }, (_, j) => ({ x: x0 + j * w, y, w, h, car: cars.
 const S = [
 () => ({ name: '쭉 앞으로', tip: '앞 페달만 꾹 누르면 돼요', need: -90, assist: 1, easy: 1, start: [640, 560, -90], slots: row(1, 200, 210, 0, [], 0, -1) }),
 () => ({ name: '살짝 돌려서', tip: '핸들을 살짝 돌려요', need: -90, assist: 1, easy: 1, start: [515, 590, -90], slots: row(3, 160, 200, 0, [], 1, 0) }),
-() => ({ name: '앞으로 넣기', tip: '앞으로 들어가요', need: -90, start: [430, 560, -90], slots: row(5, 120, 184, 0, [0, 1, 3], 2, 4) }),
-() => ({ name: '앞으로 넣기 2', tip: '돌아서 앞으로', need: -90, start: [880, 600, 180], slots: row(5, 120, 184, 0, [1, 2, 4], 3, 0) }),
-() => ({ name: '뒤로 넣기', tip: '뒤로 넣어요 (バック)', need: 90, start: [380, 470, 0], slots: row(5, 120, 184, 0, [0, 2, 4], 3, 1) }),
+() => ({ name: '앞으로 넣기', tip: '앞으로 들어가요', need: -90, help: 1, start: [430, 560, -90], slots: row(5, 120, 184, 0, [0, 1, 3], 2, 4) }),
+() => ({ name: '앞으로 넣기 2', tip: '돌아서 앞으로', need: -90, help: 1, start: [880, 600, 180], slots: row(5, 120, 184, 0, [1, 2, 4], 3, 0) }),
+() => ({ name: '뒤로 넣기', tip: '뒤로 넣어요 (バック)', need: 90, help: 1, start: [380, 470, 0], slots: row(5, 120, 184, 0, [0, 2, 4], 3, 1) }),
 () => ({ name: '뒤로 넣기 2', tip: '뒤로 넣어요 (バック)', need: 90, start: [900, 470, 180], slots: row(5, 120, 184, 0, [0, 3, 4], 1, 2) }),
 () => ({ name: '좁은 칸', tip: '좁은 칸에 앞으로', need: -90, start: [800, 600, -90], slots: row(6, 100, 184, 0, [0, 2, 3, 5], 1, 4) }),
 () => ({ name: '좁은 칸 뒤로', tip: '좁은 칸에 뒤로', need: 90, start: [400, 470, 0], slots: row(6, 100, 184, 0, [0, 1, 3, 5], 4, 2) }),
@@ -4781,6 +4781,27 @@ function pkTip() {
 if (!P.st.easy) return P.st.tip; const n = pkNeed();
 return n > 0 ? `오른쪽 ${n}번 누르고 앞으로!` : n < 0 ? `왼쪽 ${-n}번 누르고 앞으로!` : '앞 페달을 꾹 눌러요!';
 }
+function pkPath() {
+const back = pkTouch().includes('b') || (!pkTouch().includes('f') && P.vd < 0), sg = back ? -1 : 1, d = P.W / PK.WMAX * PK.MAXD, pts = [];
+let rx = P.rx, ry = P.ry, h = P.h;
+for (let i = 0; i <= 26; i++) { const cx = rx + Math.cos(h) * P.lb / 2, cy = ry + Math.sin(h) * P.lb / 2, ex = (back ? -1 : 1) * P.cl / 2; pts.push([cx + Math.cos(h) * ex, cy + Math.sin(h) * ex, h]);
+if (i < 26) { const nx = rx + Math.cos(h) * 10 * sg, ny = ry + Math.sin(h) * 10 * sg, nh = h + 10 * sg / P.lb * Math.tan(d);
+if (pkHitAt(pkPoly(nx + Math.cos(nh) * P.lb / 2, ny + Math.sin(nh) * P.lb / 2, nh, P.cl, P.cw)) !== -1) break;
+rx = nx; ry = ny; h = nh; } }
+const tg = P.st.slots.find(s => s.target), cx = rx + Math.cos(h) * P.lb / 2, cy = ry + Math.sin(h) * P.lb / 2;
+const ok = pkPoly(cx, cy, h, P.cl, P.cw).every(([x, y]) => x > tg.x && x < tg.x + tg.w && y > tg.y && y < tg.y + tg.h);
+return { pts, ok, back };
+}
+function pkPathLine() {
+const { pts, ok } = pkPath(), col = ok ? '#5ED18A' : '#FFD23F', side = q => 'M' + pts.map(([x, y, h]) => f1(x - Math.sin(h) * P.cw / 2 * q) + ',' + f1(y + Math.cos(h) * P.cw / 2 * q)).join(' L');
+return [1, -1].map(q => `<path d="${side(q)}" stroke="${col}" stroke-width="6" fill="none" stroke-dasharray="14 10" stroke-linecap="round" opacity=".9"/>`).join('');
+}
+function pkShadow() {
+const tg = P.st.slots.find(s => s.target), a = (P.st.need == null ? 0 : P.st.need) * Math.PI / 180;
+const cx = tg.x + tg.w / 2, cy = P.st.par ? tg.y + tg.h / 2 : tg.bot ? tg.y + tg.h - 8 - P.cl / 2 : tg.y + 8 + P.cl / 2, c = Math.cos(a), sn = Math.sin(a);
+return `<g opacity=".22">${pkCarTop(P.kind, cx, cy, a, P.cl, P.cw, '#FFFFFF')}</g>` + `<g transform="translate(${f1(cx)},${f1(cy)}) rotate(${f1(a * 180 / Math.PI)})">` + R(-P.cl / 2, -P.cw / 2, P.cl, P.cw, 'none', { rx: 16, sw: 3, st: '#FFFFFF', dash: '10 8' })
++ `<path d="M${f1(P.cl / 2 - 30)},-14 L${f1(P.cl / 2 - 12)},0 L${f1(P.cl / 2 - 30)},14" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+}
 function pkLaneLine(c) {
 const tg = P.st.slots.find(s => s.target), ok = pkNeed() === 0, x = P.lane;
 return `<path d="M${f1(x)},${f1(c.y - P.cl / 2 - 8)} V${tg.y + 20}" stroke="${ok ? '#5ED18A' : '#FFD23F'}" stroke-width="7" stroke-dasharray="16 12" stroke-linecap="round" opacity=".9"/>`;
@@ -4793,7 +4814,7 @@ const L = PK_LOT; let g = R(0, -EX, W, H + 2 * EX, '#CFE6B8', { st: false, rx: 0
 for (let i = 0; i < 9; i++) g += `<circle cx="${40 + (i * 157) % 240}" cy="${130 + i * 37}" r="${14 + i % 3 * 5}" fill="#A9D48E" opacity=".7"/>`;
 g += R(L.x - 14, L.y - 14, L.w + 28, L.h + 28, '#E8E2D2', { rx: 18, sw: 3 }) + R(L.x, L.y, L.w, L.h, '#9AA0A8', { rx: 8, st: false }) + pkStore();
 P.st.slots.forEach(s => { g += `<rect x="${f1(s.x)}" y="${f1(s.y)}" width="${f1(s.w)}" height="${f1(s.h)}" fill="none" stroke="#FFFFFF" stroke-width="5"/>`;
-if (s.word) g += J(s.x + s.w / 2, s.bot ? s.y + 48 : s.y + s.h - (P.st.par ? 26 : 34), s.word, { fs: s.w <= 100 ? 24 : [...s.word].length > 3 ? 27 : 30, c: '#FFFFFF' }); });
+if (s.word) g += J(s.x + s.w / 2, s.bot ? s.y + 48 : s.y + s.h - (P.st.par ? 26 : 26), s.word, { fs: s.w <= 100 ? 24 : [...s.word].length > 3 ? 27 : 30, c: '#FFFFFF' }); });
 return g;
 },
 fg() {
@@ -4804,6 +4825,7 @@ P.obs.forEach((o, j) => { const w = j === P.bo && bu < 0.6 ? Math.sin(bu * 40) *
 if (P.lv && Math.abs(P.v) > 1) { const a = P.v < 0 ? P.h + Math.PI : P.h, col = ['', '#F2C200', '#F0902A', RED][P.lv];
 for (let i = 0; i < P.lv; i++) { const rr = P.cl / 2 + 10 + i * 12; g += `<path d="M${f1(c.x + Math.cos(a - .5) * rr)},${f1(c.y + Math.sin(a - .5) * rr)} A${rr},${rr} 0 0 1 ${f1(c.x + Math.cos(a + .5) * rr)},${f1(c.y + Math.sin(a + .5) * rr)}" stroke="${col}" stroke-width="6" fill="none" stroke-linecap="round"/>`; } }
 if (P.st.easy && !P.done) g += pkLaneLine(c);
+if (P.st.help && !P.done) g += pkShadow() + pkPathLine();
 g += pkCarTop(P.kind, c.x, c.y, P.h, P.cl, P.cw, bu < 0.5 && Math.floor(bu * 12) % 2 ? '#FFFFFF' : P.col, P.W / PK.WMAX * PK.MAXD, 1) + pkBumpFx(c) + '</g>';
 g += pkNyam(c);
 if (T - P.horn < 1) { const u = T - P.horn; g += `<g opacity="${clamp((1 - u) / 0.3, 0, 1).toFixed(2)}">` + J(c.x, c.y - P.cl / 2 - 20 - u * 30, 'プップー', { fs: 30, c: '#E8820A' }) + '</g>'; }
