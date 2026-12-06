@@ -1,0 +1,31 @@
+{
+ "name": "크리스마스",
+ "short_name": "크리스마스",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#F3E7D8",
+ "theme_color": "#F3E7D8",
+ "icons": [
+  {
+   "src": "icon-dd4179bd-180.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-dd4179bd-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-dd4179bd-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
