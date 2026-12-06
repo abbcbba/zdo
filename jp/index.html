@@ -4575,12 +4575,18 @@ const PK = { MAXD: 38 * Math.PI / 180, WMAX: 540, VF: 130, VB: 90, ACC: 260, DEC
 const PK_CAR = { car: [124, 64], taxi: [124, 64], kei: [104, 60], truck: [150, 66], kbus: [156, 70], bus: [196, 72] };
 const PK_LOT = { x: 300, y: 100, w: 700, h: 612 };
 const PK_WH = { x: 150, y: 560, r: 118 };
+const PK_WHE = { x: 150, y: 482, r: 70 };
+const PK_LR = { l: { x: 16, y: 584, w: 128, h: 112 }, r: { x: 156, y: 584, w: 128, h: 112 } };
+const PK_LANE = 65;
+const pkWh = () => P.st && P.st.easy ? PK_WHE : PK_WH;
 const PK_PED = { f: { x: 1040, y: 380, w: 200, h: 150 }, b: { x: 1040, y: 552, w: 200, h: 150 } };
 const PK_DOOR = [110, 358];
 const PK_COL = ['#8ED1EA', '#F7E27A', '#B9E0A5', '#F5C9C0', '#D9C8F0', '#F4F1E8', '#FFC98A'];
-const PK_N = 10;
-function pkSV() { const s = SV.pk = SV.pk || {}; s.b = s.b || {}; s.n = s.n || 0; return s; }
-const pkOpen = i => i === 0 || TEST || ALL || (pkSV().b[i - 1] || 0) > 0;
+const PK_N = 12;
+function pkSV() { const s = SV.pk = SV.pk || {}; s.b = s.b || {}; s.n = s.n || 0;
+if (s.v !== 2) { const o = s.b; s.b = {}; Object.keys(o).forEach(k => s.b[+k + 2] = o[k]); s.v = 2; }
+return s; }
+const pkOpen = i => i === 0 || TEST || ALL || (pkSV().b[i - 1] || 0) > 0 || (pkSV().b[i] || 0) > 0;
 function pkWords(n, maxLen) {
 const all = Object.keys(JP.w).filter(k => JP.w[k].pic && [...k].length >= 2 && [...k].length <= maxLen && /^[゠-ヿ]+$/.test(k) && k[0] !== 'ー');
 const rd = shuffle(all.filter(k => SV.read && SV.read[k])), rest = shuffle(all.filter(k => !(SV.read && SV.read[k])));
@@ -4590,6 +4596,8 @@ function pkStage(i) {
 const L = PK_LOT, row = (n, w, h, bottom, cars, tgt, dec) => { const x0 = L.x + (L.w - n * w) / 2, y = bottom ? L.y + L.h - h : L.y + 4;
 return Array.from({ length: n }, (_, j) => ({ x: x0 + j * w, y, w, h, car: cars.includes(j), target: j === tgt, dec: j === dec, bot: !!bottom })); };
 const S = [
+() => ({ name: '쭉 앞으로', tip: '앞 페달만 꾹 누르면 돼요', need: -90, assist: 1, easy: 1, start: [640, 560, -90], slots: row(1, 200, 210, 0, [], 0, -1) }),
+() => ({ name: '살짝 돌려서', tip: '핸들을 살짝 돌려요', need: -90, assist: 1, easy: 1, start: [515, 590, -90], slots: row(3, 160, 200, 0, [], 1, 0) }),
 () => ({ name: '앞으로 넣기', tip: '앞으로 들어가요', need: -90, start: [430, 560, -90], slots: row(5, 120, 184, 0, [0, 1, 3], 2, 4) }),
 () => ({ name: '앞으로 넣기 2', tip: '돌아서 앞으로', need: -90, start: [880, 600, 180], slots: row(5, 120, 184, 0, [1, 2, 4], 3, 0) }),
 () => ({ name: '뒤로 넣기', tip: '뒤로 넣어요 (バック)', need: 90, start: [380, 470, 0], slots: row(5, 120, 184, 0, [0, 2, 4], 3, 1) }),
@@ -4613,10 +4621,10 @@ const ws = pkWords(2, st.slots.find(q => q.target).w < 130 && !st.par ? 4 : 5);
 st.slots.forEach(s => { if (s.target) s.word = ws[0]; else if (s.dec) s.word = ws[1]; });
 const tg = st.slots.find(s => s.target), [x, y, a] = st.start, h = a * Math.PI / 180;
 const nb = st.slots.find(s => s.bot === tg.bot && Math.abs(s.x - (tg.x + tg.w)) < 1) || st.slots.find(s => s.bot === tg.bot && Math.abs(s.x + s.w - tg.x) < 1);
-const gs = st.par ? [nb.x + nb.w + 34 < PK_LOT.x + PK_LOT.w ? nb.x + nb.w + 30 : tg.x - 170, PK_LOT.y + 110] : [nb.x + nb.w / 2, tg.bot ? nb.y + 74 : nb.y + nb.h - 4];
+const gs = !nb ? [tg.x + tg.w + 40, tg.y + tg.h - 4] : st.par ? [nb.x + nb.w + 34 < PK_LOT.x + PK_LOT.w ? nb.x + nb.w + 30 : tg.x - 170, PK_LOT.y + 110] : [nb.x + nb.w / 2, tg.bot ? nb.y + 74 : nb.y + nb.h - 4];
 Object.assign(P, { stg: i, st, kind, cl, cw, lb, col: st.kind ? (st.kind === 'bus' ? MINT : '#F4F1E8') : (P.col0 || RED),
 rx: x - Math.cos(h) * lb / 2, ry: y - Math.sin(h) * lb / 2, h, v: 0, W: 0, bump: 0, bt: -9, hold: 0, done: null, wrong: null, dirT: 0, beepT: 0, lv: 0, moved: 0, gs,
-ny: { at: 'door', t: T }, horn: -9, k: (P.k || 0) + 1 });
+ny: { at: 'door', t: T }, horn: -9, k: (P.k || 0) + 1, lane: x, lt0: -9, lk: 0 });
 P.obs = st.slots.filter(s => s.car).map((s, j) => { const pk = st.pk || (j % 3 === 1 ? 'kei' : 'car'), [ol] = PK_CAR[pk];
 if (st.par) return { kind: 'car', cx: s.x + s.w / 2, cy: s.y + s.h / 2, a: j ? Math.PI : 0, l: 124, w: 64, col: PK_COL[(j + 2 + i) % PK_COL.length] };
 return { kind: pk, cx: s.x + s.w / 2, cy: s.bot ? s.y + s.h - 14 - ol / 2 : s.y + 14 + ol / 2, a: s.bot ? Math.PI / 2 : -Math.PI / 2, l: ol, w: PK_CAR[pk][1], col: PK_COL[(j * 2 + i) % PK_COL.length] }; });
@@ -4640,8 +4648,9 @@ return P.obs.findIndex(o => pkSat(poly, pkObPoly(o)));
 const PK_TOUCH = {};
 const pkTouch = () => Object.keys(PK_TOUCH).filter(k => k[0] !== 'a').map(k => PK_TOUCH[k]);
 function pkCtl(x, y) {
-if (P.done) return null; const d = Math.hypot(x - PK_WH.x, y - PK_WH.y);
-if (d < 40) return 'horn'; if (d < PK_WH.r + 30) return 'wheel';
+if (P.done) return null; const wh = pkWh(), d = Math.hypot(x - wh.x, y - wh.y);
+if (P.st.easy) { if (d < 40) return 'horn'; for (const k of ['l', 'r']) { const r = PK_LR[k]; if (x > r.x - 6 && x < r.x + r.w + 6 && y > r.y - 6 && y < r.y + r.h + 6) return k; } }
+else { if (d < 40) return 'horn'; if (d < wh.r + 30) return 'wheel'; }
 for (const k of ['f', 'b']) { const r = PK_PED[k]; if (x > r.x - 10 && x < r.x + r.w + 10 && y > r.y - 10 && y < r.y + r.h + 10) return k; }
 return null;
 }
@@ -4651,6 +4660,9 @@ if (!SV.sfx) return;
 try { if (!PK_AC) PK_AC = new (window.AudioContext || window.webkitAudioContext)(); if (PK_AC.state === 'suspended') PK_AC.resume();
 const o = PK_AC.createOscillator(), g = PK_AC.createGain(), t = PK_AC.currentTime; o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(PK_AC.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) { }
 }
+function pkLane(k) {
+P.lane = clamp(P.lane + (k === 'r' ? PK_LANE : -PK_LANE), PK_LOT.x + 50, PK_LOT.x + PK_LOT.w - 50); P.lt0 = T; P.lk = k; SND.tap();
+}
 function pkHorn() { P.horn = T; pkBeep(415, 0.16, 0.16); setTimeout(() => pkBeep(415, 0.3, 0.16), 200); }
 function pkBump(oi) {
 P.v = 0; if (T - P.bt <= 0.8) return;
@@ -4659,8 +4671,12 @@ P.bump++; P.bt = T; P.bo = oi; P.bp = { x: c.x + Math.cos(a) * (P.cl / 2 + 4), y
 SND.note('kung', 60, 0, 1.8); SND.note('crash', 60, 0.02, 0.5); setTimeout(() => SND.boing(), 180);
 }
 function pkStep(dt) {
-const tc = pkTouch(), want = tc.includes('f') && !tc.includes('b') ? PK.VF : tc.includes('b') && !tc.includes('f') ? -PK.VB : 0;
+const tc = pkTouch(), auto = P.st.assist && P.inT, want = auto ? 0 : tc.includes('f') && !tc.includes('b') ? PK.VF : tc.includes('b') && !tc.includes('f') ? -PK.VB : 0;
 if (want) { P.v += clamp(want - P.v, -PK.ACC * dt, PK.ACC * dt); P.vd = Math.sign(want); P.moved = 1; } else P.v += clamp(-P.v, -PK.DEC * dt, PK.DEC * dt);
+if (P.st.easy) {
+const c0 = pkCenter(), hd = -Math.PI / 2 + clamp((P.lane - c0.x) * 0.012, -0.6, 0.6), dd = clamp((hd - P.h) * 2.2 * Math.sign(P.v || 1), -PK.MAXD, PK.MAXD);
+P.W += clamp(dd / PK.MAXD * PK.WMAX - P.W, -900 * dt, 900 * dt);
+}
 const d = P.W / PK.WMAX * PK.MAXD, nrx = P.rx + Math.cos(P.h) * P.v * dt, nry = P.ry + Math.sin(P.h) * P.v * dt, nh = P.h + P.v / P.lb * Math.tan(d) * dt;
 const np = pkPoly(nrx + Math.cos(nh) * P.lb / 2, nry + Math.sin(nh) * P.lb / 2, nh, P.cl, P.cw);
 if (Math.abs(P.v) > 0.5) { const hi = pkHitAt(np); if (hi !== -1) pkBump(hi); else { P.rx = nrx; P.ry = nry; P.h = nh; } }
@@ -4672,7 +4688,7 @@ const deg = ((P.h * 180 / Math.PI) % 360 + 540) % 360 - 180, need = P.st.need;
 const okA = need == null ? Math.min(Math.abs(deg), 180 - Math.abs(deg)) < 10 : Math.abs(((deg - need) + 540) % 360 - 180) < 12;
 const tg = P.st.slots.find(s => s.target), other = P.st.slots.find(s => s.word && !s.target && inS(s));
 P.inT = inS(tg) && okA;
-if (Math.abs(P.v) < 1 && !tc.length) {
+if (Math.abs(P.v) < 1 && (!tc.length || auto)) {
 P.hold += dt;
 if (P.hold > 0.6 && P.inT && !P.done) pkDone();
 else if (P.hold > 0.6 && other && (!P.wrong || P.wrong.s !== other)) { P.wrong = { s: other, t: T }; SND.wrong(); say(other.word); }
@@ -4710,12 +4726,23 @@ g += `<circle cx="${f1(bx + 6)}" cy="${f1(by - 8)}" r="5" fill="#B8926A"/><circl
 return `<g transform="translate(${f1(cx)},${f1(cy)}) rotate(${f1(a * 180 / Math.PI)})">${g}</g>`;
 }
 function pkWheel() {
-const { x, y, r } = PK_WH, on = pkTouch().includes('wheel'), hn = T - P.horn < 0.3;
+const { x, y, r } = pkWh(), on = pkTouch().includes('wheel'), hn = T - P.horn < 0.3, sc = r / 118;
 let g = `<circle cx="${x}" cy="${y + 6}" r="${r + 6}" fill="#000" opacity=".18"/><g transform="rotate(${f1(P.W)},${x},${y})">`
-+ `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#4A4A52" stroke-width="30"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${on ? '#7A7A86' : '#62626C'}" stroke-width="22"/>`
-+ [-90, 30, 150].map(d => { const c = Math.cos(d * Math.PI / 180), s = Math.sin(d * Math.PI / 180); return `<path d="M${f1(x + c * 30)},${f1(y + s * 30)} L${f1(x + c * (r - 8))},${f1(y + s * (r - 8))}" stroke="#4A4A52" stroke-width="20" stroke-linecap="round"/>`; }).join('')
-+ R(x - 8, y - r - 15, 16, 30, HONEY, { rx: 5, sw: 2 }) + `<circle cx="${x}" cy="${y}" r="38" fill="${hn ? '#FFE27A' : CREAM}" stroke="${OUT}" stroke-width="3"/></g>`;
++ `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#4A4A52" stroke-width="${f1(30 * sc)}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${on ? '#7A7A86' : '#62626C'}" stroke-width="${f1(22 * sc)}"/>`
++ [-90, 30, 150].map(d => { const c = Math.cos(d * Math.PI / 180), s = Math.sin(d * Math.PI / 180); return `<path d="M${f1(x + c * 30)},${f1(y + s * 30)} L${f1(x + c * (r - 8))},${f1(y + s * (r - 8))}" stroke="#4A4A52" stroke-width="${f1(20 * sc)}" stroke-linecap="round"/>`; }).join('')
++ R(x - 8 * sc, y - r - 15 * sc, 16 * sc, 30 * sc, HONEY, { rx: 5, sw: 2 }) + `<circle cx="${x}" cy="${y}" r="${f1(Math.max(32, 38 * sc))}" fill="${hn ? '#FFE27A' : CREAM}" stroke="${OUT}" stroke-width="3"/></g>`;
+if (P.st.easy) return g + J(x, y + 5, 'ハンドル', { fs: 12, c: BROWN }) + pkLR('l') + pkLR('r');
 return g + J(x, y - 2, 'ハンドル', { fs: 14, c: BROWN }) + K(x, y + 20, '톡 = 빵빵', { fs: 14, c: '#8A6A4A' }) + K(x, y - r - 30, '돌려요', { fs: 20, c: BROWN });
+}
+function pkNeed() { const tg = P.st.slots.find(s => s.target); return Math.round((tg.x + tg.w / 2 - P.lane) / PK_LANE); }
+function pkLR(k) {
+const r = PK_LR[k], on = T - P.lt0 < 0.18 && P.lk === k, n = pkNeed(), want = (k === 'r' ? n > 0 : n < 0) && !P.done, cx = r.x + r.w / 2, cy = r.y + 46 + (on ? 5 : 0), w = 0.5 + 0.5 * Math.sin(RT * 6);
+let g = (want ? R(r.x - 8, r.y - 8, r.w + 16, r.h + 16, '#FFD95A', { rx: 30, st: false, op: (0.35 + 0.35 * w).toFixed(2) }) : '')
++ R(r.x, r.y + 7, r.w, r.h, '#B8862A', { rx: 24, st: false }) + R(r.x, r.y + (on ? 5 : 0), r.w, r.h, want ? '#FFF3C4' : CREAM, { rx: 24, sw: 4, st: want ? HONEY : OUT })
++ `<path d="${k === 'l' ? `M${cx + 14},${cy - 26} L${cx - 14},${cy} L${cx + 14},${cy + 26}` : `M${cx - 14},${cy - 26} L${cx + 14},${cy} L${cx - 14},${cy + 26}`}" stroke="${BROWN}" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
++ K(cx, r.y + 98 + (on ? 5 : 0), k === 'l' ? '왼쪽' : '오른쪽', { fs: 20, c: BROWN });
+if (want) g += R(cx + 30, r.y - 16, 46, 40, RED, { rx: 20, sw: 3, st: '#FFFFFF' }) + K(cx + 53, r.y + 12, Math.abs(n) + '번', { fs: 19, c: '#FFFFFF' });
+return g;
 }
 function pkPedal(k) {
 const r = PK_PED[k], on = pkTouch().includes(k), dy = on ? 6 : 0, f = k === 'f' ? [MINT, '#2F8A74', '#DDF3EA'] : ['#F0902A', '#B8601A', '#FFE7CC'];
@@ -4750,6 +4777,14 @@ function pkStore() {
 return R(36, 150, 230, 210, '#FFF4DE', { rx: 10, sw: 3 }) + [0, 1, 2, 3, 4, 5].map(i => R(30 + i * 40.7, 136, 40.7, 34, i % 2 ? '#FFFFFF' : MINT, { rx: 0, sw: 2 })).join('') + R(30, 136, 244, 34, 'none', { rx: 8, sw: 3 })
 + R(50, 186, 80, 60, '#BFE6F5', { rx: 6, sw: 2.4 }) + R(170, 210, 74, 150, '#BFE6F5', { rx: 6, sw: 2.6 }) + `<path d="M207,212 V358" stroke="${OUT}" stroke-width="2"/>` + J(151, 128, 'コンビニ', { fs: 18, c: BROWN });
 }
+function pkTip() {
+if (!P.st.easy) return P.st.tip; const n = pkNeed();
+return n > 0 ? `오른쪽 ${n}번 누르고 앞으로!` : n < 0 ? `왼쪽 ${-n}번 누르고 앞으로!` : '앞 페달을 꾹 눌러요!';
+}
+function pkLaneLine(c) {
+const tg = P.st.slots.find(s => s.target), ok = pkNeed() === 0, x = P.lane;
+return `<path d="M${f1(x)},${f1(c.y - P.cl / 2 - 8)} V${tg.y + 20}" stroke="${ok ? '#5ED18A' : '#FFD23F'}" stroke-width="7" stroke-dasharray="16 12" stroke-linecap="round" opacity=".9"/>`;
+}
 const SC_PARK = {
 key: () => P.k,
 enter() { pkSV(); P.kind0 = PK_CAR[P.kind] ? P.kind : 'car'; P.col0 = P.col || RED; let i = 0; while (i < PK_N - 1 && pkSV().b[i] && pkOpen(i + 1)) i++; pkNew(P.stg != null ? P.stg : i); },
@@ -4768,20 +4803,22 @@ let g = `<g transform="translate(${f1(Math.sin(T * 80) * sh)},${f1(Math.cos(T * 
 P.obs.forEach((o, j) => { const w = j === P.bo && bu < 0.6 ? Math.sin(bu * 40) * 4 * (1 - bu / 0.6) : 0; g += pkCarTop(o.kind, o.cx, o.cy, o.a + w * Math.PI / 180, o.l, o.w, o.col); });
 if (P.lv && Math.abs(P.v) > 1) { const a = P.v < 0 ? P.h + Math.PI : P.h, col = ['', '#F2C200', '#F0902A', RED][P.lv];
 for (let i = 0; i < P.lv; i++) { const rr = P.cl / 2 + 10 + i * 12; g += `<path d="M${f1(c.x + Math.cos(a - .5) * rr)},${f1(c.y + Math.sin(a - .5) * rr)} A${rr},${rr} 0 0 1 ${f1(c.x + Math.cos(a + .5) * rr)},${f1(c.y + Math.sin(a + .5) * rr)}" stroke="${col}" stroke-width="6" fill="none" stroke-linecap="round"/>`; } }
+if (P.st.easy && !P.done) g += pkLaneLine(c);
 g += pkCarTop(P.kind, c.x, c.y, P.h, P.cl, P.cw, bu < 0.5 && Math.floor(bu * 12) % 2 ? '#FFFFFF' : P.col, P.W / PK.WMAX * PK.MAXD, 1) + pkBumpFx(c) + '</g>';
 g += pkNyam(c);
 if (T - P.horn < 1) { const u = T - P.horn; g += `<g opacity="${clamp((1 - u) / 0.3, 0, 1).toFixed(2)}">` + J(c.x, c.y - P.cl / 2 - 20 - u * 30, 'プップー', { fs: 30, c: '#E8820A' }) + '</g>'; }
 const tg = P.st.slots.find(s => s.target);
-g += R(300, 14, 700, 70, '#FFFFFF', { rx: 35, sw: 3, st: HONEY }) + carBear(346, 54, 0).replace(/r="10"/, 'r="18"') + K(650, 58, `「${JP.w[tg.word].s}」 칸에 세워요 · ${P.st.tip}`, { fs: 24, c: BROWN }) + E1(968, 49, '🔊', 22);
+g += R(300, 14, 700, 70, '#FFFFFF', { rx: 35, sw: 3, st: HONEY }) + carBear(346, 54, 0).replace(/r="10"/, 'r="18"') + K(650, 58, `「${JP.w[tg.word].s}」 칸에 세워요 · ${pkTip()}`, { fs: 24, c: BROWN }) + E1(968, 49, '🔊', 22);
 hit(300, 14, 700, 70, () => say(tg.word));
 g += [0, 1, 2].map(i => K(1094 + i * 34, 60, i < Math.max(1, 3 - P.bump) ? '★' : '☆', { fs: 32, c: '#F2B820' })).join('');
 if (P.wrong && T - P.wrong.t < 2.5) g += R(440, 300, 400, 96, '#FFFFFF', { rx: 24, sw: 3, st: RED }) + K(640, 340, `여기는 「${JP.w[P.wrong.s.word].s}」 칸이에요`, { fs: 26, c: RED }) + J(640, 378, P.wrong.s.word, { fs: 24, c: BROWN });
 if (P.dirT && T - P.dirT < 2.5) g += R(440, 300, 400, 70, '#FFFFFF', { rx: 24, sw: 3, st: RED }) + K(640, 345, P.st.need > 0 || (P.st.need < 0 && tg.bot) ? '이번엔 뒤로 넣어요!' : '이번엔 앞으로 넣어요!', { fs: 26, c: RED });
 g += pkWheel() + pkPedal('f') + pkPedal('b');
-if (!P.moved && !pkSV().n && P.stg === 0) g += helpHand(PK_PED.f.x + PK_PED.f.w / 2, PK_PED.f.y + PK_PED.f.h / 2, 60);
-for (let i = 0; i < PK_N; i++) { const x = 1036 + (i % 2) * 108, y = 100 + Math.floor(i / 2) * 54, op = pkOpen(i), b = pkSV().b[i] || 0;
-g += R(x, y, 100, 46, i === P.stg ? HONEY : op ? '#FFFFFF' : '#E4DED2', { rx: 23, sw: 3 }) + (op ? K(x + 26, y + 31, String(i + 1), { fs: 22, c: BROWN }) + K(x + 66, y + 30, b ? '★'.repeat(b) : '', { fs: 15, c: '#F2B820' }) : K(x + 50, y + 31, '🔒 ' + (i + 1), { fs: 18, c: '#A89880' }));
-if (op) hit(x, y, 100, 46, () => { SND.tap(); pkNew(i); }); }
+if (P.st.easy && pkNeed() && !P.moved) { const r = PK_LR[pkNeed() > 0 ? 'r' : 'l']; g += helpHand(r.x + r.w / 2, r.y + r.h / 2, 50); }
+else if (!P.moved && !pkSV().n && P.stg === 0) g += helpHand(PK_PED.f.x + PK_PED.f.w / 2, PK_PED.f.y + PK_PED.f.h / 2, 60);
+for (let i = 0; i < PK_N; i++) { const x = 1036 + (i % 2) * 108, y = 96 + Math.floor(i / 2) * 46, op = pkOpen(i), b = pkSV().b[i] || 0;
+g += R(x, y, 100, 40, i === P.stg ? HONEY : op ? '#FFFFFF' : '#E4DED2', { rx: 23, sw: 3 }) + (op ? K(x + 26, y + 28, String(i + 1), { fs: 21, c: BROWN }) + K(x + 66, y + 27, b ? '★'.repeat(b) : '', { fs: 15, c: '#F2B820' }) : K(x + 50, y + 28, '🔒 ' + (i + 1), { fs: 17, c: '#A89880' }));
+if (op) hit(x, y, 100, 40, () => { SND.tap(); pkNew(i); }); }
 g += backBtn('거리', () => go('home'), P.moved && !P.done);
 g += R(190, 18, 96, 52, CREAM, { rx: 26, sw: 3 }) + K(238, 51, '다시', { fs: 22, c: BROWN }); hit(186, 12, 104, 64, () => { SND.tap(); pkNew(P.stg); });
 if (P.done) { const u = Math.min(1, (T - P.done.t) / 0.25), st = P.done.st, w = JP.w[P.done.w], last = P.stg === PK_N - 1;
@@ -4796,7 +4833,7 @@ return g;
 if (typeof document !== 'undefined' && document.addEventListener) ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => {
 if (S !== 'park' || !LAY[1]) return; const p = toGame(e), id = e.pointerId;
 if (ev === 'pointerdown') { if (POP) return; const c = pkCtl(p.x, p.y); if (!c) return; e.stopPropagation(); e.preventDefault(); SND.init();
-if (c === 'horn') { pkHorn(); return; } PK_TOUCH[id] = c; if (c === 'wheel') PK_TOUCH['a' + id] = Math.atan2(p.y - PK_WH.y, p.x - PK_WH.x); return; }
+if (c === 'horn') { pkHorn(); return; } if (c === 'l' || c === 'r') { pkLane(c); return; } PK_TOUCH[id] = c; if (c === 'wheel') PK_TOUCH['a' + id] = Math.atan2(p.y - PK_WH.y, p.x - PK_WH.x); return; }
 if (!(id in PK_TOUCH)) return; e.stopPropagation();
 if (ev === 'pointermove' && PK_TOUCH[id] === 'wheel') { const a = Math.atan2(p.y - PK_WH.y, p.x - PK_WH.x); let d = a - PK_TOUCH['a' + id]; d = (d + 3 * Math.PI) % (2 * Math.PI) - Math.PI; PK_TOUCH['a' + id] = a; P.W = clamp(P.W + d * 180 / Math.PI, -PK.WMAX, PK.WMAX); }
 if (ev === 'pointerup' || ev === 'pointercancel') { delete PK_TOUCH[id]; delete PK_TOUCH['a' + id]; }
