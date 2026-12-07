@@ -3436,10 +3436,12 @@ const hfName = id => id.slice(2);
 const hfToday = k => TEST || !!dayRead()[k] || saleGot(k);
 function hfFoods() {
 const F = htOwned().filter(o => (o.k === 'f' && hfToday(o.id.slice(2))) || (o.k === 'n' && [JP.nw.find(n => n.k === o.id.slice(2))].some(n => n && (hfToday(n.a) || hfToday(n.b))))), got = F.filter(o => o.k === 'f').map(o => o.id.slice(2));
-return F.concat(Object.keys(JP.fl).filter(f => JP.fl[f].on.some(q => got.includes(q))).map(f => ({ id: 'v:' + f, k: 'v', n: JP.fl[f].s })),
+return F.concat(Object.keys(JP.fl).filter(f => JP.fl[f].on.some(q => got.includes(q)) || dayRead()[f]).map(f => ({ id: 'v:' + f, k: 'v', n: JP.fl[f].s })),
 Object.keys(rsSV().tf).filter(k => mItem(k) && !got.includes(k)).map(k => ({ id: 'm:' + k, k: 'm', n: mItem(k).s })));
 }
 function hfBox() {
+if (bxMode() === 'h') { const tz = hfTz(), want = GB.slice(0, 8).map(b => tz.f[b[0]]).filter((f, i) => !tz.ok[GB[i][0]] && JP.hw[f] && !dayRead()[f]), any = hfTzAll().filter(f => JP.hw[f]), L = want.length ? want : any.filter(f => !wordRead(f)).length ? any.filter(f => !wordRead(f)) : any;
+if (L.length) { boxGo(L[rnd(L.length)], ['가족 여행', 'htfam']); return; } }
 const all = HT_FOOD.flatMap(c => JP.corner[c]).filter(k => JP.w[k].pic), un = all.filter(k => !wordRead(k)), L = un.length ? un : all;
 boxGo(L[rnd(L.length)], ['가족 여행', 'htfam']);
 }
@@ -3569,7 +3571,8 @@ g += K(640, 572, t > 1.6 ? '누르면 닫혀요' : '', { fs: 15, c: '#A89880' })
 return popBox(u, 760, 480, g); },
 tap() { if (RT - r0 < 1.6) return; POP = null; SND.tap(); next(); } };
 }
-function hfTzWords(f) { const on = hfTzOn(f), pic = on.filter(k => JP.w[k] && JP.w[k].pic); return (pic.length ? pic : on).slice(0, 3); }
+function hfTzKata(f) { const on = hfTzOn(f), pic = on.filter(k => JP.w[k] && JP.w[k].pic); return (pic.length ? pic : on).slice(0, 3); }
+function hfTzWords(f) { const m = bxMode(), h = JP.hw[f] ? [f] : [], k = hfTzKata(f); return m === 'h' && h.length ? h : m === 'm' ? h.concat(k).slice(0, 3) : k; }
 const hfTzWord = f => hfTzWords(f)[0] || '';
 function hfWants() {
 const tz = hfTz(), F = hfFoods().map(o => o.id), out = [], add = (k, pic, l) => { if (k && !out.some(o => o.k === k)) out.push({ k, pic, l }); };
@@ -3862,9 +3865,9 @@ const bear = si => { const [x, fy] = HF_SEAT[si], b = GB[P.seat[si]], me = e && 
 const hop = me && (e.st === 2 || (e.st === 3 && e.fav)) ? Math.abs(Math.sin(u * 7)) * 12 : munch ? Math.abs(Math.sin(u * 7)) * 14 : hold ? Math.abs(Math.sin(T * 4 + si)) * 4 : Math.sin(T * 2 + si * 1.3) * 1.2, art = b[2](x, fy - hop, HF_K);
 const rq = hqOf(b[0]), jo = JO.w === b[0] ? JO : null;
 hit(x - 38, fy - 136, 76, 140, () => { P.tzBox = null; if (hold) { hfGive(si); return; } if (rq && !rq.ok && !e) { hqCard(si); return; } if (jo && !jo.ok && !e) { joCard(si); return; } SND.tap(); if (e) return;
-const tz = hfTz(), w = b[0], f = tz.f[w], fl = JP.fl[f], zw = hfTzWords(f), on = zw.length ? zw : hfTzOn(f).slice(0, 2), sc = hfSc(), tk = P.tk = P.tk || {}, alt = !!tk[w]; tk[w] = !alt;
+const tz = hfTz(), w = b[0], f = tz.f[w], fl = JP.fl[f], zw = hfTzWords(f), on = hfTzKata(f).length ? hfTzKata(f) : hfTzOn(f).slice(0, 2), hira = zw[0] === f && zw.length === 1, sc = hfSc(), tk = P.tk = P.tk || {}, alt = !!tk[w]; tk[w] = !alt;
 if (!sc.got[w] && (alt || tz.ok[w])) { const n = sc.h[w] = Math.min(3, (sc.h[w] || 0) + 1); svSave(); P.say = { x, y: fy - 138, l: [`🔍 이번 주 비밀 최애 음식 · 힌트 ${n} / 3`, ...hfScHints(w, n)], t: T, tag: gbTag(b) }; return; }
-if (!tz.ok[w]) { const inF = hfFoods().some(o => o.id === 'v:' + f); say(f); P.say = { x, y: fy - 138, l: [`${f}! (${fl.ko} 맛)`, inF ? '냉장고에 있어요! 골라서 차려 줘요' : `오늘 먹고 싶은 맛 · ${on.join(' · ')}에 붙어요`], t: T, tag: gbTag(b) }; if (!inF && zw.length) P.tzBox = { ks: zw, x, y: fy - 334, t: T }; }
+if (!tz.ok[w]) { const inF = hfFoods().some(o => o.id === 'v:' + f); say(f); P.say = { x, y: fy - 138, l: [`${f}! (${fl.ko} 맛)`, inF ? '냉장고에 있어요! 골라서 차려 줘요' : hira ? `오늘 먹고 싶은 맛 · ${f} 상자에서 읽으면 냉장고로 와요` : `오늘 먹고 싶은 맛 · ${on.join(' · ')}에 붙어요`], t: T, tag: gbTag(b) }; if (!inF && zw.length) P.tzBox = { ks: zw, x, y: fy - 334, t: T }; }
 else P.say = { x, y: fy - 138, l: sc.got[w] && alt ? [`이번 주 비밀 최애 = ${sc.k[w]} 🔍`, '찾아 줘서 고마워요!'] : [b[5]], t: T, tag: gbTag(b) }; });
 const bx = x > 1150 ? x - 70 : x + 22;
 if ((rq || jo) && !(e && e.si === si)) { hit(bx - 22, fy - 196, 70, 60, () => { if (hold) { hfGive(si); return; } if (e) return; if (rq && !rq.ok) hqCard(si); else if (jo && !jo.ok) joCard(si); }); }
