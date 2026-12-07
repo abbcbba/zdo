@@ -1851,7 +1851,7 @@ const SC_ROUND = {
 key: () => P.st, back: rdBg, pen: rdPen,
 fg() { const g = P.st === 'new' ? rdNew() : P.st === 'trace' ? rdTrace() : P.st === 'aha' ? rdAha() : P.st === 'stamp' ? rdStamp() : P.st === 'cq' ? rdCq() : P.st === 'quiz' ? rdQuiz() : rdQdone();
 const playing = (P.st === 'new' || P.st === 'trace' || P.st === 'aha' || P.st === 'cq' || P.st === 'quiz' || (P.st === 'stamp' && !P.n));
-const t = P.toll, r = P.ret && P.ret[1] !== 'shop' ? P.ret : null;
+const t = P.toll, r = P.ret;
 return g + backBtn(t ? '그만' : r ? r[0] : '상자', () => { if (t) t.back(); else if (r) go(r[1]); else boxOpen(P.ro); }, playing) + sndBtn(); },
 };
 function boxOpen(ro) { go('box', { ro }); }
@@ -1995,7 +1995,7 @@ hit(x, top, w, vis, () => { SND.tap(); r.shut = 1; });
 let g = R(x + w / 2 - 70, top - 22, 140, 30, '#5C6470', { rx: 8 }) + `<clipPath id="rc"><rect x="${x - 10}" y="${top}" width="${w + 20}" height="${f1(vis)}"/></clipPath><g clip-path="url(#rc)">`;
 g += `<path d="M${x},${top} H${x + w} V${top + hh - 10} ` + Array.from({ length: 10 }, (_, i) => `l${-w / 20},10 l${-w / 20},-10`).join(' ') + `Z" fill="#FFFFFF" stroke="${OUT}" stroke-width="2.6"/>`;
 g += J(x + w / 2, top + 34, SHOP_JP, { fs: 15, c: '#8A6A4A' }) + K(x + w / 2, top + 70, '영수증', { fs: 30, c: BROWN }) + `<path d="M${x + 18},${top + 88} H${x + w - 18}" stroke="#B8AC96" stroke-width="2" stroke-dasharray="6 5"/>`;
-show.forEach((k, i) => { const yy = top + 122 + i * 40, wd = JP.w[k]; g += E(x + 36, yy - 6, wd.pic, 26) + J(x + 62, yy + 2, k, { fs: k.length > 6 ? 14 : 19, c: BROWN, a: 'start' }) + K(x + w - 18, yy, wd.ko, { fs: wd.ko.length > 6 ? 13 : 16, c: '#8A6A4A', a: 'end' }); });
+show.forEach((k, i) => { const yy = top + 122 + i * 40, wd = WD(k); g += E(x + 36, yy - 6, wd.pic, 26) + J(x + 62, yy + 2, k, { fs: k.length > 6 ? 14 : 19, c: BROWN, a: 'start' }) + K(x + w - 18, yy, wd.ko, { fs: wd.ko.length > 6 ? 13 : 16, c: '#8A6A4A', a: 'end' }); });
 let yy = top + 112 + show.length * 40;
 if (more) { g += K(x + w / 2, yy + 14, `그 밖에 ${more}개 더`, { fs: 16, c: '#8A6A4A' }); yy += 30; }
 g += `<path d="M${x + 18},${yy} H${x + w - 18}" stroke="#B8AC96" stroke-width="2" stroke-dasharray="6 5"/>` + K(x + 22, yy + 34, `읽은 낱말 ${r.w.length}개`, { fs: 19, c: BROWN, a: 'start' })
