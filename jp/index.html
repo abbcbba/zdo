@@ -1851,7 +1851,7 @@ const SC_ROUND = {
 key: () => P.st, back: rdBg, pen: rdPen,
 fg() { const g = P.st === 'new' ? rdNew() : P.st === 'trace' ? rdTrace() : P.st === 'aha' ? rdAha() : P.st === 'stamp' ? rdStamp() : P.st === 'cq' ? rdCq() : P.st === 'quiz' ? rdQuiz() : rdQdone();
 const playing = (P.st === 'new' || P.st === 'trace' || P.st === 'aha' || P.st === 'cq' || P.st === 'quiz' || (P.st === 'stamp' && !P.n));
-const t = P.toll, r = P.ret;
+const t = P.toll, r = P.ret && P.ret[1] !== 'shop' ? P.ret : null;
 return g + backBtn(t ? '그만' : r ? r[0] : '상자', () => { if (t) t.back(); else if (r) go(r[1]); else boxOpen(P.ro); }, playing) + sndBtn(); },
 };
 function boxOpen(ro) { go('box', { ro }); }
@@ -3569,12 +3569,18 @@ g += K(640, 572, t > 1.6 ? '누르면 닫혀요' : '', { fs: 15, c: '#A89880' })
 return popBox(u, 760, 480, g); },
 tap() { if (RT - r0 < 1.6) return; POP = null; SND.tap(); next(); } };
 }
-function hfTzWord(f) { const on = hfTzOn(f); return on.find(k => JP.w[k] && JP.w[k].pic) || on[0] || ''; }
+function hfTzWords(f) { const on = hfTzOn(f), pic = on.filter(k => JP.w[k] && JP.w[k].pic); return (pic.length ? pic : on).slice(0, 3); }
+const hfTzWord = f => hfTzWords(f)[0] || '';
 function hfWants() {
 const tz = hfTz(), F = hfFoods().map(o => o.id), out = [], add = (k, pic, l) => { if (k && !out.some(o => o.k === k)) out.push({ k, pic, l }); };
 hqDay().L.forEach(o => { if (!o.ok && o.h >= 3 && !hqHas(o.k)) add(o.k, JP.w[o.k].pic, `${(GB_BY[o.w] || [])[1] || ''} 부탁`); });
 GB.slice(0, 8).forEach(b => { const f = tz.f[b[0]]; if (!tz.ok[b[0]] && JP.fl[f] && !F.includes('v:' + f)) add(hfTzWord(f), JP.fl[f].pic, `${f} 맛`); });
 return out;
+}
+const HF_ZT = 8;
+function hfTzBtns(zb) {
+const ws = zb.ks.map(k => 76 + k.length * 24), gap = 10, tot = ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1); let x = clamp(zb.x - tot / 2, 10, W - tot - 10);
+return zb.ks.map((k, i) => { const r = [k, x, ws[i]]; x += ws[i] + gap; return r; });
 }
 const HF_WX = 1052, HF_WW = 216, HF_WY = k => 160 + k * 60;
 const hfFavN = () => { const fv = htSV().fv || {}; return GB.slice(0, 8).filter(b => fv[b[0]]).length; };
@@ -3856,9 +3862,9 @@ const bear = si => { const [x, fy] = HF_SEAT[si], b = GB[P.seat[si]], me = e && 
 const hop = me && (e.st === 2 || (e.st === 3 && e.fav)) ? Math.abs(Math.sin(u * 7)) * 12 : munch ? Math.abs(Math.sin(u * 7)) * 14 : hold ? Math.abs(Math.sin(T * 4 + si)) * 4 : Math.sin(T * 2 + si * 1.3) * 1.2, art = b[2](x, fy - hop, HF_K);
 const rq = hqOf(b[0]), jo = JO.w === b[0] ? JO : null;
 hit(x - 38, fy - 136, 76, 140, () => { P.tzBox = null; if (hold) { hfGive(si); return; } if (rq && !rq.ok && !e) { hqCard(si); return; } if (jo && !jo.ok && !e) { joCard(si); return; } SND.tap(); if (e) return;
-const tz = hfTz(), w = b[0], f = tz.f[w], fl = JP.fl[f], on = hfTzOn(f).slice(0, 2), sc = hfSc(), tk = P.tk = P.tk || {}, alt = !!tk[w]; tk[w] = !alt;
+const tz = hfTz(), w = b[0], f = tz.f[w], fl = JP.fl[f], zw = hfTzWords(f), on = zw.length ? zw : hfTzOn(f).slice(0, 2), sc = hfSc(), tk = P.tk = P.tk || {}, alt = !!tk[w]; tk[w] = !alt;
 if (!sc.got[w] && (alt || tz.ok[w])) { const n = sc.h[w] = Math.min(3, (sc.h[w] || 0) + 1); svSave(); P.say = { x, y: fy - 138, l: [`🔍 이번 주 비밀 최애 음식 · 힌트 ${n} / 3`, ...hfScHints(w, n)], t: T, tag: gbTag(b) }; return; }
-if (!tz.ok[w]) { const inF = hfFoods().some(o => o.id === 'v:' + f); say(f); P.say = { x, y: fy - 138, l: [`${f}! (${fl.ko} 맛)`, inF ? '냉장고에 있어요! 골라서 차려 줘요' : `오늘 먹고 싶은 맛 · ${on.join(' · ')}에 붙어요`], t: T, tag: gbTag(b) }; if (!inF && hfTzWord(f)) P.tzBox = { k: hfTzWord(f), x, y: fy - 334, t: T }; }
+if (!tz.ok[w]) { const inF = hfFoods().some(o => o.id === 'v:' + f); say(f); P.say = { x, y: fy - 138, l: [`${f}! (${fl.ko} 맛)`, inF ? '냉장고에 있어요! 골라서 차려 줘요' : `오늘 먹고 싶은 맛 · ${on.join(' · ')}에 붙어요`], t: T, tag: gbTag(b) }; if (!inF && zw.length) P.tzBox = { ks: zw, x, y: fy - 334, t: T }; }
 else P.say = { x, y: fy - 138, l: sc.got[w] && alt ? [`이번 주 비밀 최애 = ${sc.k[w]} 🔍`, '찾아 줘서 고마워요!'] : [b[5]], t: T, tag: gbTag(b) }; });
 const bx = x > 1150 ? x - 70 : x + 22;
 if ((rq || jo) && !(e && e.si === si)) { hit(bx - 22, fy - 196, 70, 60, () => { if (hold) { hfGive(si); return; } if (e) return; if (rq && !rq.ok) hqCard(si); else if (jo && !jo.ok) joCard(si); }); }
@@ -3877,8 +3883,7 @@ else if (T - P.hi < 2.8 && !P.say) g += talk(500, 536, ['가족 여행 방이에
 g += lead;
 if (P.say && T - P.say.t > 3.3) P.say = null;
 if (P.say) g += talk(P.say.x, P.say.y, P.say.l, P.say.t, P.say.tag);
-{ const zb = P.tzBox; if (zb && (T - zb.t > 5 || P.eat || hold)) P.tzBox = null; else if (zb && !POP) { const bw = 120 + zb.k.length * 24, bx = clamp(zb.x - bw / 2, 10, W - bw - 10);
-g += btn(bx, zb.y, bw, 52, `📦 ${zb.k} 열기`, () => { P.tzBox = null; boxGo(zb.k, ['가족 여행', 'htfam']); }, { fs: 22 }); } }
+{ const zb = P.tzBox; if (zb && (T - zb.t > HF_ZT || P.eat || hold)) P.tzBox = null; else if (zb && !POP) hfTzBtns(zb).forEach(([k, bx, bw]) => { g += btn(bx, zb.y, bw, 52, `📦 ${k}`, () => { P.tzBox = null; boxGo(k, ['가족 여행', 'htfam']); }, { fs: 22 }); }); }
 return g + backBtn('호텔', () => go('hotel')) + sndBtn();
 },
 };
