@@ -270,14 +270,15 @@ pool: [
 { k: 'gift', x: 262, y: 446, r: 30 }, { k: 'cane', x: 104, y: 440, r: 30 }, { k: 'stock', x: 130, y: 368, r: 26 }, { k: 'hat', x: 520, y: 340, r: 28 },
 ],
 scene(o = {}) {
-let g = `<rect width="600" height="500" fill="url(#sky)"/>` + snowDots(34, 600, 300, 11) + `<path d="M0 330Q150 290 300 310T600 300V500H0Z" fill="${SNOW}"/>` + pine(52, 330, 0.9) + pine(560, 322, 0.8);
-g += house(150, 400, 190, 130, PINK, { roof: '#C98B86', chim: 1, win: [[-52, -92]], lights: 1 }) + `<path d="M165 400v-41a21 21 0 0 1 42 0v41Z" fill="#D99A94" ${st(2.5)}/>`;
+let g = `<rect width="600" height="500" fill="url(#sky)"/>` + snowDots(34, 600, 300, 11) + `<path d="M0 330Q150 290 300 310T600 300V500H0Z" fill="${SNOW}"/>` + pine(52, 330, 0.9) + pine(560, 322, o.hPine ? 1.12 : 0.8);
+g += house(150, 400, 190, 130, PINK, { roof: '#C98B86', chim: 1, chimC: o.hChim ? SKYB : RED, win: [[-52, -92]], lights: 1 }) + `<path d="M165 400v-41a21 21 0 0 1 42 0v41Z" fill="${o.hDoor ? '#9FC3B0' : '#D99A94'}" ${st(2.5)}/>`;
+if (o.hWin) g += `<rect x="85" y="293" width="26" height="30" rx="5" fill="#AEB8E0" ${st(2.5)}/><path d="M98 293v30M85 308h26" stroke="${INK}" stroke-width="2"/>`;
 if (!o.wreath) g += wreath(186, 352, 13);
-g += [0, 1, 2].slice(0, o.stock ? 2 : 3).map(i => stock(78 + i * 26, 352, [MINT, BUTTER, LAV][i])).join('');
+g += [0, 1, 2].slice(0, o.stock ? 2 : 3).map(i => stock(78 + i * 26, 352, [MINT, o.hStock ? RED : BUTTER, LAV][i])).join('');
 g += `<g transform="translate(400 430) scale(2.3)">${pine(0, 0, 1, 1)}</g>`;
-if (!o.star) g += `<g transform="translate(400 190) scale(2.6)">${sym(0, 0, 0)}</g>`;
-[[372, 300, RED], [428, 318, GLOW], [350, 372, SKYB], [446, 380, RED], [398, 356, '#F2A65A'], [410, 262, MINT]].forEach(([x, y, c], i) => { if (o.orn && i === 4) return; g += `<circle cx="${x}" cy="${y}" r="9" fill="${o.ornC && i === 0 ? SKYB : c}" ${st(2.2)}/>`; });
-g += snowman(520, 440, 1, { scarf: o.scarf ? MINT : RED, hat: !o.hat }) + gift(300, 452, 50, 40, BUTTER) + (o.gift ? '' : gift(262, 458, 34, 28, MINT, '#F2A65A')) + cane(60, 452, 1) + (o.cane ? '' : cane(96, 458, 0.85));
+if (!o.star) g += `<g transform="translate(400 190) scale(${o.hStar ? 1.8 : 2.6})">${sym(0, 0, 0)}</g>`;
+[[372, 300, RED], [428, 318, GLOW], [350, 372, SKYB], [446, 380, RED], [398, 356, '#F2A65A'], [410, 262, MINT]].forEach(([x, y, c], i) => { if (o.orn && i === 4) return; g += `<circle cx="${x}" cy="${y}" r="9" fill="${o.ornC && i === 0 ? SKYB : o.hOrnA && i === 3 ? BUTTER : o.hOrnB && i === 2 ? RED : c}" ${st(2.2)}/>`; });
+g += snowman(520, 440, o.hSnow ? 0.8 : 1, { scarf: o.scarf ? MINT : RED, hat: !o.hat }) + gift(300, 452, 50, 40, o.hGift ? LAV : BUTTER) + (o.gift ? '' : gift(262, 458, 34, 28, MINT, '#F2A65A')) + cane(60, 452, 1) + (o.cane ? '' : o.hCane ? `<g transform="translate(208 0) scale(-1 1)">${cane(96, 458, 0.85)}</g>` : cane(96, 458, 0.85));
 return g;
 } };
 const POT_C = ['#D9A27E', '#C9B8A0', '#E3B49E'];
@@ -367,19 +368,19 @@ pool: [
 ],
 scene(o = {}) {
 let g = `<rect width="600" height="500" fill="#F8E6D2"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${i * 80}" y="0" width="40" height="400" fill="#F5DCC6"/>`).join('') + `<rect x="0" y="400" width="600" height="100" fill="#D9B48F"/><path d="M0 400H600" ${st(3.5)}/>` + [1, 2, 3].map(i => `<path d="M0 ${400 + i * 28}H600" stroke="#C9A27E" stroke-width="2"/>`).join('');
-g += [0, 1, 2, 3].map(i => `<rect x="${-10}" y="${370 - i * 34}" width="${150 - i * 34}" height="34" fill="${WOOD}" ${st(3)}/>`).join('') + `<path d="M150 360L36 246" ${st(5)}/>`;
-g += `<rect x="446" y="216" width="108" height="184" rx="8" fill="${MINT}" ${st(4)}/><rect x="462" y="234" width="76" height="60" rx="6" fill="#A9D0BA" ${st(2.5)}/><circle cx="536" cy="318" r="6" fill="${GLOW}" ${st(2)}/>`;
-g += `<rect x="216" y="252" width="168" height="148" fill="#E3B49E" ${st(4)}/><rect x="204" y="240" width="192" height="18" rx="5" fill="${CREAM}" ${st(3.5)}/><path d="M252 400V316a48 48 0 0 1 96 0V400Z" fill="#7A655C" ${st(3)}/><path d="M276 400q-6 -34 24 -62q30 28 24 62Z" fill="#F2A65A"/><path d="M288 400q-2 -20 12 -36q14 16 12 36Z" fill="${GLOW}"/>`;
-g += [0, 1, 2].slice(0, o.sock ? 2 : 3).map(i => stock(256 + i * 44, 262, [RED, MINT, LAV][i])).join('');
-g += `<g transform="rotate(${o.frame ? 12 : 0} 300 150)"><rect x="262" y="118" width="76" height="64" rx="4" fill="${CREAM}" ${st(4)}/><path d="M272 172l18 -24l12 14l10 -8l16 18Z" fill="${GREEN}" ${st(2)}/><circle cx="318" cy="136" r="6" fill="${GLOW}"/></g>`;
-g += `<path d="M176 140v16" ${st(3)}/><path d="M156 188q20 -40 40 0Z" fill="${o.lamp ? '#D9D3CC' : BUTTER}" ${st(3)}/>` + (o.lamp ? '' : bulb(176, 196, 6));
-g += `<ellipse cx="248" cy="238" rx="24" ry="6" fill="#fff" ${st(2)}/>` + [0, 1, 2].slice(0, o.cookie ? 1 : 3).map(i => `<circle cx="${236 + i * 12}" cy="${232 - (i % 2) * 5}" r="8" fill="#D2A679" ${st(1.8)}/>`).join('');
-g += `<ellipse cx="290" cy="448" rx="120" ry="30" fill="${o.rug ? SKYB : PINK}" ${st(3.5)}/><ellipse cx="290" cy="448" rx="84" ry="18" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>`;
+g += [0, 1, 2, 3].slice(0, o.hStair ? 3 : 4).map(i => `<rect x="${-10}" y="${370 - i * 34}" width="${150 - i * 34}" height="34" fill="${WOOD}" ${st(3)}/>`).join('') + `<path d="M150 360L36 246" ${st(5)}/>`;
+g += `<rect x="446" y="216" width="108" height="184" rx="8" fill="${MINT}" ${st(4)}/><rect x="462" y="234" width="76" height="60" rx="6" fill="${o.hPane ? '#FFE9A8' : '#A9D0BA'}" ${st(2.5)}/><circle cx="536" cy="318" r="6" fill="${GLOW}" ${st(2)}/>`;
+g += `<rect x="216" y="252" width="168" height="148" fill="#E3B49E" ${st(4)}/><rect x="204" y="240" width="192" height="18" rx="5" fill="${CREAM}" ${st(3.5)}/><path d="M252 400V316a48 48 0 0 1 96 0V400Z" fill="#7A655C" ${st(3)}/>` + (o.hFire ? `<path d="M284 400q-4 -20 16 -37q20 17 16 37Z" fill="#F2A65A"/><path d="M292 400q-1 -11 8 -20q9 9 8 20Z" fill="${GLOW}"/>` : `<path d="M276 400q-6 -34 24 -62q30 28 24 62Z" fill="#F2A65A"/><path d="M288 400q-2 -20 12 -36q14 16 12 36Z" fill="${GLOW}"/>`);
+g += [0, 1, 2].slice(0, o.sock ? 2 : 3).map(i => stock(256 + i * 44, 262, [RED, o.hSock ? BUTTER : MINT, LAV][i])).join('');
+g += `<g transform="rotate(${o.frame ? 12 : 0} 300 150)"><rect x="262" y="118" width="76" height="64" rx="4" fill="${CREAM}" ${st(4)}/><path d="M272 172l18 -24l12 14l10 -8l16 18Z" fill="${GREEN}" ${st(2)}/><circle cx="${o.hSun ? 284 : 318}" cy="136" r="6" fill="${GLOW}"/></g>`;
+g += `<path d="M176 140v16" ${st(3)}/><path d="M156 188q20 -40 40 0Z" fill="${o.lamp ? '#D9D3CC' : o.hLamp ? PINK : BUTTER}" ${st(3)}/>` + (o.lamp ? '' : bulb(176, 196, 6));
+g += `<ellipse cx="248" cy="238" rx="24" ry="6" fill="#fff" ${st(2)}/>` + [0, 1, 2].slice(0, o.cookie ? 1 : 3).map(i => `<circle cx="${236 + i * 12}" cy="${232 - (i % 2) * 5}" r="8" fill="${o.hCookie && i === 1 ? '#8C6A55' : '#D2A679'}" ${st(1.8)}/>`).join('');
+g += `<ellipse cx="290" cy="448" rx="120" ry="30" fill="${o.rug ? SKYB : o.hRug ? BUTTER : PINK}" ${st(3.5)}/><ellipse cx="290" cy="448" rx="84" ry="18" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/>`;
 if (o.marble) g += [[396, 440, RED], [420, 456, SKYB], [444, 438, GLOW], [416, 430, MINT], [448, 460, LAV]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="7" fill="${c}" ${st(1.8)}/>`).join('');
 if (o.bucket) g += `<path d="M478 196l6 -34h32l6 34Z" fill="${SKYB}" ${st(3)}/><path d="M484 162q16 -18 32 0" fill="none" ${st(2.5)}/>`;
 if (o.cars) g += [[58, 326, RED], [94, 292, GLOW]].map(([x, y, c]) => `<rect x="${x - 16}" y="${y - 14}" width="32" height="12" rx="5" fill="${c}" ${st(2)}/><circle cx="${x - 9}" cy="${y}" r="4.5" fill="${INK}"/><circle cx="${x + 9}" cy="${y}" r="4.5" fill="${INK}"/>`).join('');
 if (o.bells) g += `<path d="M450 250q50 30 100 0" fill="none" ${st(2.5)}/>` + [470, 500, 530].map((x, i) => SYM.bell(x, 272 + (i === 1 ? 6 : 0), 0.5, 0)).join('');
-g += santaC(404, 404, 0.42) + deerDudu(170, 470, 0.7);
+g += santaC(404, 404, 0.42) + deerDudu(170, 470, o.hDeer ? 0.56 : 0.7);
 return g;
 } };
 STAGES[7] = { kind: 'find', title: '북극 밤기차', sym: 'ticket', fade: 0.92,
@@ -557,13 +558,13 @@ pool: [
 { k: 'scarf', x: 540, y: 398, r: 26 }, { k: 'gift', x: 60, y: 452, r: 30 }, { k: 'star', x: 560, y: 234, r: 26 }, { k: 'moon', x: 440, y: 84, r: 36 }, { k: 'cane', x: 484, y: 456, r: 26 },
 ],
 scene(o = {}) {
-let g = `<rect width="600" height="500" fill="url(#sky)"/>` + snowDots(34, 600, 300, 91) + (o.moon ? '' : moon(440, 84, 26)) + `<path d="M0 330Q150 296 300 314T600 304V500H0Z" fill="${SNOW}"/>` + pine(560, 330, 0.8) + pine(20, 330, 0.7);
-if (!o.star) g += `<g transform="translate(560 234) scale(2)">${sym(0, 0, 0)}</g>`;
-g += house(130, 350, 170, 110, LAV, { roof: '#9C97C4', chim: 1, lights: !o.lights }) + `<rect x="${84 - 13}" y="${290 - 15}" width="26" height="30" rx="5" fill="${o.win ? '#8C8FA8' : '#FFE9A8'}" ${st(2.5)}/><path d="M84 275v30M71 290h26" stroke="${INK}" stroke-width="2"/>`;
-g += `<path d="M158 350v-40a18 18 0 0 1 36 0v40Z" fill="#A9A4D0" ${st(2.5)}/>` + (o.wreath ? '' : wreath(176, 296, 11));
-g += [0, 1, 2, 3, 4].map(i => `<rect x="${226 + i * 34}" y="318" width="9" height="34" rx="4" fill="${WOOD}" ${st(2)}/>`).join('') + `<path d="M222 330h150" stroke="${WOOD2}" stroke-width="5" stroke-linecap="round"/>`;
-g += wireDeer(250, 456, 1.1, { bow: !o.bow }) + wireDeer(400, 456, 1.1, { c: o.c2 ? '#9EE0C0' : GLOW });
-g += snowman(540, 452, 0.95, { scarf: o.scarf ? MINT : RED }) + (o.gift ? '' : gift(60, 468, 44, 36, BUTTER)) + gift(110, 474, 30, 24, MINT, '#F2A65A') + (o.cane ? '' : cane(476, 474, 0.9)) + cane(330, 480, 0.75);
+let g = `<rect width="600" height="500" fill="url(#sky)"/>` + snowDots(34, 600, 300, 91) + (o.moon ? '' : moon(440, 84, o.hMoon ? 17 : 26)) + `<path d="M0 330Q150 296 300 314T600 304V500H0Z" fill="${SNOW}"/>` + pine(560, 330, 0.8) + pine(20, 330, o.hPine ? 1 : 0.7);
+if (!o.star) g += `<g transform="translate(560 234) scale(${o.hStar ? 1.35 : 2})">${sym(0, 0, 0)}</g>`;
+g += house(130, 350, 170, 110, LAV, { roof: '#9C97C4', chim: 1, chimC: o.hChim ? SKYB : RED, lights: !o.lights }) + `<rect x="${84 - 13}" y="${290 - 15}" width="26" height="30" rx="5" fill="${o.win ? '#8C8FA8' : '#FFE9A8'}" ${st(2.5)}/><path d="M84 275v30M71 290h26" stroke="${INK}" stroke-width="2"/>`;
+g += `<path d="M158 350v-40a18 18 0 0 1 36 0v40Z" fill="${o.hDoor ? BUTTER : '#A9A4D0'}" ${st(2.5)}/>` + (o.wreath ? '' : wreath(176, 296, 11));
+g += [0, 1, 2, 3, 4].filter(i => !(o.hFence && i === 1)).map(i => `<rect x="${226 + i * 34}" y="318" width="9" height="34" rx="4" fill="${WOOD}" ${st(2)}/>`).join('') + `<path d="M222 330h150" stroke="${WOOD2}" stroke-width="5" stroke-linecap="round"/>`;
+g += wireDeer(250, 456, 1.1, { bow: !o.bow }) + wireDeer(400, 456, 1.1, { c: o.c2 ? '#9EE0C0' : GLOW, flip: o.hFlip });
+g += snowman(540, 452, 0.95, { scarf: o.scarf ? MINT : RED, hat: !o.hHat }) + (o.gift ? '' : gift(60, 468, 44, 36, BUTTER)) + gift(110, 474, 30, 24, o.hGift ? PINK : MINT, '#F2A65A') + (o.cane ? '' : cane(476, 474, 0.9)) + (o.hCane ? `<g transform="translate(673 0) scale(-1 1)">${cane(330, 480, 0.75)}</g>` : cane(330, 480, 0.75));
 return g;
 } };
 const palm = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0Q4 -60 -2 -120h12Q16 -60 8 0Z" fill="${WOOD}" ${st(2.5)}/>` + [-70, -35, 0, 35, 70].map(q => `<path d="M4 -120q-8 -46 0 -84q10 40 0 84Z" fill="${GREEN}" ${st(2)} transform="rotate(${q} 4 -120)"/>`).join('') + `</g>`;
@@ -616,16 +617,16 @@ pool: [
 ],
 scene(o = {}) {
 let g = room('#F3E3D2', '#EFD9C4', '#D9B48F', 420, 600, 500) + `<g transform="translate(240 120) scale(.6)">${nightWin(0, 0, 150, 130, 121)}</g>`;
-g += `<g transform="translate(130 430) scale(1.7)">${pine(0, 0, 1, 0)}</g>` + [[104, 300], [150, 318], [92, 350], [136, 366], [170, 384], [110, 398]].map(([x, y], i) => o.lights ? `<circle cx="${x}" cy="${y}" r="5" fill="#C9C3CC" ${st(1.5)}/>` : bulb(x, y, 5, [GLOW, '#FFC6B8', '#CDEBD6'][i % 3])).join('');
-if (!o.star) g += `<g transform="translate(130 236) scale(2.2)">${sym(0, 0, 0)}</g>`;
+g += `<g transform="translate(130 430) scale(1.7)">${pine(0, 0, 1, 0)}</g>` + [[104, 300], [150, 318], [92, 350], [136, 366], [170, 384], [110, 398]].map(([x, y], i) => o.lights ? `<circle cx="${x}" cy="${y}" r="5" fill="#C9C3CC" ${st(1.5)}/>` : bulb(x, y, 5, o.hBulb && i === 1 ? SKYB : [GLOW, '#FFC6B8', '#CDEBD6'][i % 3])).join('');
+if (!o.star) g += `<g transform="translate(130 236) scale(${o.hStar ? 1.5 : 2.2})">${sym(0, 0, 0)}</g>`;
 g += `<path d="M196 420q60 20 100 -70" fill="none" ${st(2.5)}/><rect x="284" y="314" width="32" height="32" rx="6" fill="${CREAM}" ${st(2.5)}/><circle cx="294" cy="330" r="2.6" fill="${INK}"/><circle cx="306" cy="330" r="2.6" fill="${INK}"/>`;
 if (o.soot) g += `<path d="M280 318q-8 -22 10 -22q6 -14 18 -4q16 -6 14 12q10 12 -4 20q-22 10 -38 -6Z" fill="#8C8690" opacity=".6"/>`;
-g += (o.gift ? '' : gift(240, 456, 42, 34, BUTTER)) + gift(60, 462, 34, 26, MINT, '#F2A65A');
-g += `<rect x="330" y="190" width="160" height="10" rx="4" fill="${WOOD}" ${st(2.5)}/><rect x="344" y="166" width="12" height="24" rx="3" fill="#F7D9D5" ${st(2)}/>` + (o.candle ? `<path d="M350 166v-5" ${st(1.8)}/>` : `<path d="M350 164q-6 -8 0 -16q6 8 0 16Z" fill="${GLOW}" ${st(1.4)}/>`);
-g += o.mug ? `<g transform="rotate(80 404 182)"><rect x="394" y="168" width="20" height="22" rx="4" fill="${SKYB}" ${st(2)}/></g>` : `<rect x="394" y="168" width="20" height="22" rx="4" fill="${SKYB}" ${st(2)}/><path d="M414 174q8 0 8 6t-8 6" fill="none" ${st(2)}/>`;
-g += [0, 1, 2].slice(0, o.stock ? 2 : 3).map(i => stock(418 + i * 22, 202, [RED, MINT, LAV][i])).join('');
-g += `<g transform="rotate(${o.frame ? -12 : 0} 530 120)"><rect x="498" y="94" width="64" height="52" rx="4" fill="${CREAM}" ${st(3.5)}/><circle cx="518" cy="124" r="9" fill="#A88872"/><circle cx="540" cy="120" r="12" fill="#9A7A66"/></g>`;
-g += `<ellipse cx="450" cy="452" rx="110" ry="22" fill="${PINK}" ${st(3)}/>` + (o.mom ? '' : boar(440, 452, 0.42, { bow: 1, mood: 'happy' })) + boar(330, 484, 0.24, { mood: 'calm' }) + ghost(560, 290, 0.6, 0);
+g += (o.gift ? '' : gift(240, 456, 42, 34, o.hGift ? SKYB : BUTTER)) + gift(60, 462, 34, 26, MINT, o.hRib ? RED : '#F2A65A');
+g += `<rect x="330" y="190" width="160" height="10" rx="4" fill="${WOOD}" ${st(2.5)}/>` + (o.hCandle ? `<rect x="344" y="152" width="12" height="38" rx="3" fill="#F7D9D5" ${st(2)}/><path d="M350 150q-6 -8 0 -16q6 8 0 16Z" fill="${GLOW}" ${st(1.4)}/>` : `<rect x="344" y="166" width="12" height="24" rx="3" fill="#F7D9D5" ${st(2)}/>` + (o.candle ? `<path d="M350 166v-5" ${st(1.8)}/>` : `<path d="M350 164q-6 -8 0 -16q6 8 0 16Z" fill="${GLOW}" ${st(1.4)}/>`));
+g += o.mug ? `<g transform="rotate(80 404 182)"><rect x="394" y="168" width="20" height="22" rx="4" fill="${SKYB}" ${st(2)}/></g>` : `<rect x="394" y="168" width="20" height="22" rx="4" fill="${o.hMug ? PINK : SKYB}" ${st(2)}/><path d="M414 174q8 0 8 6t-8 6" fill="none" ${st(2)}/>`;
+g += [0, 1, 2].slice(0, o.stock ? 2 : 3).map(i => stock(418 + i * 22, 202, [RED, MINT, o.hSock ? BUTTER : LAV][i])).join('');
+g += `<g transform="rotate(${o.frame ? -12 : 0} 530 120)"><rect x="498" y="94" width="64" height="52" rx="4" fill="${CREAM}" ${st(3.5)}/><circle cx="${o.hPic ? 542 : 518}" cy="124" r="9" fill="#A88872"/><circle cx="${o.hPic ? 520 : 540}" cy="120" r="12" fill="#9A7A66"/></g>`;
+g += `<ellipse cx="450" cy="452" rx="110" ry="22" fill="${o.hRug ? LAV : PINK}" ${st(3)}/>` + (o.mom ? '' : boar(440, 452, 0.42, { bow: 1, mood: 'happy' })) + boar(330, 484, 0.24, { mood: 'calm', flip: o.hCub }) + ghost(560, o.hGhost ? 262 : 290, 0.6, 0);
 return g;
 } };
 const cobweb = (x, y, f = 1) => `<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M0 0L70 0M0 0L60 34M0 0L34 60M0 0L0 70M52 0Q46 22 28 28Q20 44 0 52M30 0Q26 12 16 16Q12 26 0 30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g>`;
@@ -759,7 +760,7 @@ const tPuff = (x, y) => `<path d="M${x - 12} ${y + 4}a7 7 0 0 1 6 -11a8 8 0 0 1 
 const tCup = (x, y, c) => `<rect x="${x - 7}" y="${y - 13}" width="14" height="13" rx="3" fill="${c}" ${st(1.8)}/><path d="M${x + 7} ${y - 10}q7 3 0 7" fill="none" ${st(1.8)}/>`;
 const tBird = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="7" fill="${RED}" ${st(1.8)}/><path d="M${x + 8} ${y - 2}l7 2l-7 3Z" fill="#F2A65A" ${st(1.2)}/><circle cx="${x + 3}" cy="${y - 2}" r="1.4" fill="${INK}"/>`;
 const tHoof = (x, y) => [0, 1, 2].map(i => `<path d="M${x + i * 15 - 4} ${y - (i % 2) * 9}q4 -8 8 0q-4 3 -8 0Z" fill="#B9B2A8"/>`).join('');
-const sub = (k, x, y, d, p = 1) => ({ k, x, y, r: 20, d, p });
+const sub = (k, x, y, d, p = 1) => ({ k, x, y, r: 20, d, p }), chg = (k, x, y, r) => ({ k, x, y, r });
 const CAKE_Y = [138, 246, 354, 468], cakeXY = i => [97 + (i % 4) * 135, CAKE_Y[i / 4 | 0]];
 const cakeClue = (kind, x, y) => [
 `<path d="M${x + 19} ${y - 1}q-8 -2 -4 -8q4 -8 9 -1q4 6 -5 9Z" fill="#FFF3DC" ${st(1.6)}/><circle cx="${x + 20}" cy="${y - 9}" r="1.8" fill="#F29AB4"/>`,
@@ -775,15 +776,15 @@ return g;
 } });
 const cakeA = k => (x, y) => showThing(k, x, y), cakeB = k => (x, y) => showThing2(k, x, y);
 const HARD = {
-2: { pick: 7, add: [sub('h1', 372, 392, tBall(372, 392, BUTTER), 0), sub('h2', 206, 186, tPuff(206, 186), 0), sub('h3', 560, 229, twk(560, 229, 9, GLOW), 0), sub('h4', 48, 298, tBall(48, 298, RED), 0), sub('h5', 130, 90, twk(130, 90, 9, GLOW), 0), sub('h6', 460, 462, tHoof(446, 466)),
-sub('h7', 200, 388, tBall(200, 388, GLOW, 4.5), 0), sub('h8', 520, 431, `<circle cx="520" cy="431" r="3.6" fill="${INK}"/>`, 0), sub('h9', 470, 140, twk(470, 140, 8, GLOW)), sub('h10', 240, 472, tBall(240, 472, '#fff', 8))] },
-6: { pick: 7, add: [sub('h1', 535, 317, tBall(535, 317, RED, 7)), sub('h2', 300, 328, twk(300, 328, 8, GLOW)), sub('h3', 125, 362, tBall(125, 362, SKYB)), sub('h4', 90, 120, twk(90, 120, 10, RED)), sub('h5', 366, 233, tCup(366, 240, MINT)), sub('h6', 545, 455, tBall(545, 455, GLOW)),
-sub('h7', 52, 294, tCup(52, 301, SKYB)), sub('h8', 500, 262, twk(500, 262, 9, RED)), sub('h9', 240, 441, tBall(240, 441, '#fff', 5)), sub('h10', 330, 109, tBall(330, 109, GLOW))] },
+2: { pick: 7, pool: [chg('hDoor', 186, 384, 22), chg('hGift', 300, 432, 26), chg('hPine', 560, 262, 30), chg('hOrnA', 446, 380, 18), chg('hOrnB', 350, 372, 18), chg('hStock', 104, 368, 20), chg('hSnow', 520, 395, 32), chg('hCane', 104, 440, 22), chg('hStar', 400, 190, 28), chg('hChim', 207, 222, 22), chg('hWin', 98, 308, 20)],
+add: [sub('a1', 130, 90, twk(130, 90, 9, GLOW), 0), sub('a2', 460, 462, tHoof(446, 466)), sub('a3', 240, 472, tBall(240, 472, '#fff', 8))] },
+6: { pick: 7, pool: [chg('hPane', 500, 264, 28), chg('hFire', 300, 374, 26), chg('hSock', 300, 278, 20), chg('hSun', 300, 150, 32), chg('hLamp', 176, 172, 24), chg('hCookie', 248, 232, 20), chg('hRug', 290, 452, 28), chg('hStair', 24, 284, 24), chg('hDeer', 170, 432, 32)],
+add: [sub('a1', 366, 233, tCup(366, 240, MINT)), sub('a2', 545, 455, tBall(545, 455, GLOW)), sub('a3', 90, 120, twk(90, 120, 10, RED))] },
 10: Object.assign({ pick: 7, trap: 2 }, cakeHard([[cakeA(0), 0], [cakeB(1), 1], [cakeA(3), 2], [cakeB(4), 0], [cakeA(1), 1], [cakeB(0), 2], [cakeA(5), 0], [cakeB(6), 1], [cakeB(2), 2], [cakeA(8), 0], [cakeA(2), 1], [cakeB(3), 2], [cakeA(4), 0], [cakeB(5), 1], [cakeA(7), 2], [cakeA(6), 1]], '#F7E3EC', RED, '#D47F78')),
-15: { pick: 8, add: [sub('h1', 182, 165, tPuff(182, 165)), sub('h2', 22, 300, tBall(22, 300, RED)), sub('h3', 333, 313, tBird(333, 313)), sub('h4', 300, 472, tBall(300, 472, '#fff', 8)), sub('h5', 300, 120, twk(300, 120, 9, GLOW)), sub('h6', 560, 302, tBall(560, 302, BUTTER)), sub('h7', 186, 340, tBall(186, 340, GLOW, 4.5)),
-sub('h8', 110, 440, tBall(110, 440, RED, 5)), sub('h9', 130, 110, twk(130, 110, 8, GLOW)), sub('h10', 262, 317, tBall(262, 317, GLOW, 5.5))] },
-18: { pick: 8, add: [sub('h1', 213, 104, twk(213, 104, 8, GLOW)), sub('h2', 102, 464, tBall(102, 464, RED)), sub('h3', 150, 404, tBall(150, 404, SKYB)), sub('h4', 535, 462, tBall(535, 462, MINT, 8)), sub('h5', 60, 150, twk(60, 150, 10, RED)), sub('h6', 272, 150, tCup(272, 157, BUTTER)),
-sub('h7', 470, 185, tBall(470, 185, RED, 6)), sub('h8', 200, 470, tBall(200, 470, BUTTER, 7)), sub('h9', 105, 352, tBall(105, 352, RED)), sub('h10', 330, 270, tBall(330, 270, LAV, 6))] },
+15: { pick: 8, pool: [chg('hFlip', 400, 400, 36), chg('hFence', 264, 335, 20), chg('hGift', 110, 462, 20), chg('hDoor', 176, 328, 20), chg('hMoon', 440, 84, 34), chg('hStar', 560, 234, 24), chg('hHat', 540, 366, 24), chg('hCane', 336, 462, 20), chg('hChim', 181, 200, 22), chg('hPine', 24, 270, 26)],
+add: [sub('a1', 333, 313, tBird(333, 313)), sub('a2', 180, 480, tBall(180, 480, '#fff', 8)), sub('a3', 300, 120, twk(300, 120, 9, GLOW))] },
+18: { pick: 8, pool: [chg('hRug', 540, 456, 26), chg('hGift', 240, 440, 26), chg('hRib', 60, 446, 22), chg('hSock', 462, 216, 20), chg('hMug', 404, 178, 18), chg('hCandle', 350, 164, 18), chg('hBulb', 150, 318, 20), chg('hStar', 130, 236, 24), chg('hPic', 530, 120, 30), chg('hGhost', 560, 268, 34), chg('hCub', 330, 470, 30)],
+add: [sub('a1', 272, 150, tCup(272, 157, BUTTER)), sub('a2', 213, 104, twk(213, 104, 8, GLOW)), sub('a3', 170, 476, tBall(170, 476, RED))] },
 21: Object.assign({ pick: 8, trap: 3 }, cakeHard([[cakeB(0), 1], [cakeA(2), 2], [cakeB(4), 0], [cakeB(1), 1], [cakeA(3), 2], [cakeB(8), 0], [cakeB(6), 1], [cakeA(5), 0], [cakeB(3), 2], [cakeA(7), 1], [cakeB(2), 0], [cakeA(4), 2], [cakeB(7), 1], [cakeA(8), 0], [cakeB(5), 2], [cakeA(6), 1]], '#E6F1EA', GREEN, GREEN2)),
 23: { pick: 9 },
 };
@@ -1016,9 +1017,9 @@ POP.clear = p => dim('tocal') + `<g class="popin"><rect x="390" y="190" width="5
 const CREDIT = ['상징 카드 : 한국민족문화대백과사전 · 농촌진흥청 · 기상청 · 식품의약품안전처 ·', '대한민국 정책브리핑 · 한반도 식물지 · 경기도농업기술원 · 정선군 · 표준국어대사전', '전기 안전 : 경기도소방재난본부 · 한국전기안전공사', '음악(가락만) : 징글벨 · 고요한 밤 · 오 탄넨바움 · 덱 더 홀스 · 기쁘다 구주 오셨네', '그림 · 글 · 소리 : 직접 만들었어요(사진 · 책 그림을 따라 그리지 않음)', '글꼴 : 주아 · SIL Open Font License'];
 POP.credit = () => dim('popx') + `<g data-a="popx" class="popin"><rect x="190" y="130" width="900" height="460" rx="34" fill="${CREAM}" ${st(5)}/>${T(640, 200, '자료 출처', 40)}${CREDIT.map((l, i) => T(640, 258 + i * 42, l, 22)).join('')}${bigB('popx', 640, 534, 200, '닫기')}</g>`;
 POP.reset = () => dim('popx') + `<g class="popin"><rect x="380" y="220" width="520" height="280" rx="34" fill="${CREAM}" ${st(5)}/>${T(640, 300, '처음부터 다시 할까요?', 38)}${T(640, 346, '되찾은 상징이 모두 사라져요', 26)}${bigB('reset2', 520, 432, 200, '다시 하기')}${bigB('popx', 760, 432, 200, '그만두기', GREEN2)}</g>`;
-const PANE = [[30, 100], [650, 100]], LOOK_S = 10, PEEK_S = 5, LOOK_H = 6;
-function startDiff(n) { const stg = STG(n), hard = MODE === 2, pool = shuffle(stg.add || stg.pool), both = {}; pool.slice(stg.pick, stg.pick + (stg.trap || 0)).forEach(d => { both['t' + d.k.slice(1)] = 1; });
-go('diff', { n, both, diffs: pool.slice(0, stg.pick).map(d => Object.assign({ found: 0 }, d)), look: stg.hide ? (hard ? LOOK_H : LOOK_S) : 0 }); timeArm(stg.pick * (hard ? TIME_H[1] : TIME_DIFF)); hintArm(); }
+const PANE = [[30, 100], [650, 100]], LOOK_S = 10, PEEK_S = 5, LOOK_H = 6, ADD_N = 2;
+function startDiff(n) { const stg = STG(n), hard = MODE === 2, nA = stg.add ? ADD_N : 0, pool = shuffle(stg.pool), both = {}; pool.slice(stg.pick - nA, stg.pick - nA + (stg.trap || 0)).forEach(d => { both['t' + d.k.slice(1)] = 1; });
+go('diff', { n, both, diffs: shuffle(pool.slice(0, stg.pick - nA).concat(shuffle(stg.add || []).slice(0, nA))).map(d => Object.assign({ found: 0 }, d)), look: stg.hide ? (hard ? LOOK_H : LOOK_S) : 0 }); timeArm(stg.pick * (hard ? TIME_H[1] : TIME_DIFF)); hintArm(); }
 const paneCover = () => `<rect width="600" height="500" rx="22" fill="#E6DDF0" ${st(5)}/>` + (P.look > 0 ? T(300, 190, '잘 봐 두세요', 44) + T(300, 300, Math.ceil(P.look), 96).replace('<text', '<text id="lookn"') + (P.peeked ? '' : bigB('lookok', 300, 404, 240, '찾기 시작'))
 : T(300, 250, '?', 150, { c: '#B9A9D0' }) + (P.peeked ? '' : bigB('peek', 300, 366, 240, '다시 보기') + T(300, 436, '한 번만 볼 수 있어요', 22)));
 SCR.diff = {
