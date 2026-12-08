@@ -1,4 +1,4 @@
-const C='mark2-r3-b785effefe60', A='mark2-assets';
+const C='mark2-r3-375bf70f152b', A='mark2-assets';
 const FILES=['./','index.html','manifest.webmanifest','icon-ecd0161b-180.png','icon-ecd0161b-192.png','icon-ecd0161b-512.png'];
 const ASSETS=[];
 let filling=null;
