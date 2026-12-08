@@ -965,7 +965,7 @@ if (x < 250 || x > 1030 || y < 140 || y > 580) { POP = null; SND.tap(); } } };
 }
 const SND = (() => {
 let ac = null, on = 1, onFx = 1, master = null, bgmG = null, bgmT = null, step = 0, nextT = 0, song = 'base';
-const FX_VOL = 1.5;
+const FX_VOL = 1.5, DUCK = 0.3;
 function init() { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = onFx ? FX_VOL : 0; const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; master.connect(comp); comp.connect(ac.destination); bgmG = ac.createGain(); bgmG.gain.value = on ? 1 : 0; bgmG.connect(ac.destination); bgmStart(); } catch (e) { ac = null; } }
 function tone(f, t0, dur, vol = 0.2, type = 'sine', f2, out) {
 if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + t0;
@@ -991,6 +991,11 @@ if (bar === 3 && (i === 12 || i === 14)) tone(mf(i === 12 ? 91 : 86), t0, beat *
 step++; nextT += beat; } }
 function bgmStart() { if (bgmT || !ac) return; nextT = ac.currentTime + 0.3; bgmT = setInterval(() => { if (song === 'off') { nextT = ac.currentTime + 0.2; return; } song === 'play' ? baseTick(0.26, 0.55) : baseTick(0.2, 1); }, 200); }
 function bgmSong(k) { if (k === song) return; song = k; }
+let duckOn = 0;
+function duck(v) {
+v = v ? 1 : 0; if (!ac || v === duckOn) return; duckOn = v; const t = ac.currentTime;
+[[master, onFx ? FX_VOL : 0], [bgmG, on]].forEach(([g, full]) => { if (!g) return; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(full * (v ? DUCK : 1), t + (v ? 0.08 : 0.35)); });
+}
 function note(kind, m, dt = 0, v = 1) {
 if (!ac) return; const out = on ? bgmG : master, f = mf(m || 60);
 if (kind === 'lead') { tone(f, dt, 0.17, 0.05 * v, 'square', 0, out); tone(f * 2, dt, 0.1, 0.014 * v, 'triangle', 0, out); }
@@ -1005,7 +1010,7 @@ else if (kind === 'ttak') { tone(480, dt, 0.06, 0.3 * v, 'triangle', 360); tone(
 }
 return {
 note,
-init, song: bgmSong, setOn(v, fx) { on = v ? 1 : 0; onFx = (fx == null ? v : fx) ? 1 : 0; if (master) master.gain.value = onFx ? FX_VOL : 0; if (bgmG) bgmG.gain.value = on; },
+init, song: bgmSong, duck, setOn(v, fx) { on = v ? 1 : 0; onFx = (fx == null ? v : fx) ? 1 : 0; const t = ac ? ac.currentTime : 0; if (master) { master.gain.cancelScheduledValues(t); master.gain.value = (onFx ? FX_VOL : 0) * (duckOn ? DUCK : 1); } if (bgmG) { bgmG.gain.cancelScheduledValues(t); bgmG.gain.value = on * (duckOn ? DUCK : 1); } },
 pause() { if (ac && ac.state === 'running') ac.suspend(); }, resume() { if (ac && ac.state === 'suspended') ac.resume(); },
 tap() { tone(660, 0, 0.09, 0.16, 'triangle', 880); },
 ding() { tone(659, 0, 0.7, 0.2); tone(523, 0.42, 0.9, 0.2); },
@@ -1058,10 +1063,13 @@ try { if (!q && (speechSynthesis.speaking || speechSynthesis.pending)) { speechS
 sayNow(t);
 } catch (e) { VOICE.ok = 0; }
 }
+function voiceEnd() {
+setTimeout(() => { try { if (!speechSynthesis.speaking && !speechSynthesis.pending) SND.duck(0); } catch (e) { SND.duck(0); } }, 120);
+}
 function sayNow(t) {
 try { if (!JA_VOICE) voicePick();
 const u = new SpeechSynthesisUtterance(t), id = ++VOICE.n; u.lang = 'ja-JP'; u.rate = 0.8; if (JA_VOICE) u.voice = JA_VOICE;
-u.onstart = () => { VOICE.ok = 1; VOICE.pend = null; }; u.onerror = e => { if (VOICE.ok !== 1 && e && e.error !== 'interrupted' && e.error !== 'canceled') VOICE.ok = 0; };
+u.onstart = () => { VOICE.ok = 1; VOICE.pend = null; SND.duck(1); }; u.onerror = e => { voiceEnd(); if (VOICE.ok !== 1 && e && e.error !== 'interrupted' && e.error !== 'canceled') VOICE.ok = 0; }; u.onend = voiceEnd;
 speechSynthesis.speak(u);
 setTimeout(() => { if (VOICE.n === id && VOICE.ok == null && !speechSynthesis.speaking && !speechSynthesis.pending) VOICE.ok = 0; }, 1800);
 } catch (e) { VOICE.ok = 0; }
@@ -4488,7 +4496,7 @@ const dp = P.dp; if (!dp || dp.tc) return; dp.tc = Math.max(T, 0.001); dp.got = 
 if (dp.got) { coinAdd(COIN.trainLate, ST_DX(), 300, 0.6); }
 }
 function stGo() {
-const dp = P.dp; if (!dp || !dp.tc || dp.go) return; dp.go = T; say('しゅっぱつ'); SND.whistle();
+const dp = P.dp; if (!dp || !dp.tc || dp.go) return; dp.go = T; say('しゅっぱつ', 1); SND.whistle();
 }
 function stDepGo() {
 const dp = P.dp; P.dp = null; KEY = null; SND.whoosh(); stRide(dp.at, dp.k); P.ride.xp = dp.xp;
