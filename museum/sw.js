@@ -1,4 +1,4 @@
-const C='museum-r3-8da105867863', A='museum-assets';
+const C='museum-r3-3c9307d794d6', A='museum-assets';
 const FILES=['./','index.html','manifest.webmanifest','icon-6ab9e73c-180.png','icon-6ab9e73c-192.png','icon-6ab9e73c-512.png'];
 const ASSETS=[];
 let filling=null;
