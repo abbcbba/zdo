@@ -343,7 +343,21 @@ if (o.shadow !== false) g += `<ellipse cx="0" cy="2" rx="26" ry="6" fill="rgba(0
 const bare = SM && job !== 'mom';
 g += [-21, 4].map(a => `<rect x="${a}" y="-36" width="17" height="36" rx="8" fill="${bare ? G_TAN : J.leg}" stroke="${G_OUT}" stroke-width="${G_SW}"/><rect x="${a}" y="-9" width="17" height="9" rx="4" fill="${J.shoe}" stroke="${G_OUT}" stroke-width="${G_SW}"/>`).join('');
 if (bare) g += [-21, 4].map(a => `<rect x="${a}" y="-36" width="17" height="17" rx="5" fill="${J.leg}" stroke="${G_OUT}" stroke-width="${G_SW}"/>`).join('');
-let A = gomArms(o.arms || (job === 'marsh' ? apWands : job === 'mech' ? apWrench : 'down'), SM ? G_TAN : J.top, WN ? J.scarf : G_TAN, T);
+const ac = SM ? G_TAN : J.top, cuff = WN ? J.scarf : G_TAN, nw = [];
+let A = gomArms(o.arms || (job === 'marsh' ? apWands : job === 'mech' ? apWrench : 'down'), ac, cuff, T);
+if (fam) {
+const ln = (d, c, w) => `<path d="${d}" stroke="${G_OUT}" stroke-width="${w + 5.2}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+const arm = (cx, cy, x1, y1, d) => { const q = (a, b) => a + (b - a) * 0.38, x0 = 19 * d, y0 = -68, mx = q(x0, cx), my = q(y0, cy);
+return ln(`M${x0},${y0} Q${apF(cx)},${cy} ${apF(x1)},${y1}`, ac, 13) + (SM ? ln(`M${x0},${y0} Q${apF(mx)},${apF(my)} ${apF(q(mx, q(cx, x1)))},${apF(q(my, q(cy, y1)))}`, J.top, 16) : ''); };
+const hand = (x, y) => (SM ? '' : `<circle cx="${apF(x)}" cy="${y}" r="8" fill="none" stroke="${G_OUT}" stroke-width="1.4" opacity=".55"/>`) + gPaw(apF(x), y, cuff);
+const wv = Math.sin(T * 14) * 3, P = { down: d => [32 * d, -58, 30 * d, -38], up: d => [36 * d, -84, (30 - wv) * d, -104], point: () => [40, -78, 47 + wv, -99] };
+const put = (d, k) => { const [cx, cy, x, y] = P[k](d); nw.push(d); return [arm(cx, cy, x, y, d), hand(x, y)]; };
+if (typeof o.arms === 'function') {
+for (const d of [-1, 1]) { const old = gArm(`M${22 * d},-66 Q${33 * d},-52 ${31 * d},-40`, ac) + gPaw(31 * d, -36, cuff);
+if (A.front.includes(old)) { const [b, f] = put(d, 'down'); A = { ...A, back: A.back + b, front: A.front.replace(old, f) }; } }
+} else { const ks = { up: ['up', 'up'], point: ['down', 'point'] }[o.arms] || ['down', 'down'], [l, r] = [put(-1, ks[0]), put(1, ks[1])];
+A = { back: l[0] + r[0], front: l[1] + r[1] }; }
+}
 if (SM) {
 const slv = s => s.replace(new RegExp(`<path d="([^"]+)" stroke="${G_TAN}" stroke-width="15" fill="none" stroke-linecap="round"/>`, 'g'), (m, d) => m + `<path d="${d}" pathLength="10" stroke="${G_OUT}" stroke-width="15" fill="none" stroke-linecap="round" stroke-dasharray="5.1 20"/><path d="${d}" pathLength="10" stroke="${J.top}" stroke-width="15" fill="none" stroke-linecap="round" stroke-dasharray="4 20"/>`);
 A.back = slv(A.back); A.front = slv(A.front); }
@@ -368,7 +382,7 @@ if (job === 'mmom') g += `<path d="M-8,-75 Q0,-66 8,-75" stroke="#FBF6EA" stroke
 if (job === 'xmas') g += `<rect x="-25" y="-40" width="50" height="7" rx="3" fill="#22222A"/><rect x="-5" y="-41.5" width="10" height="10" rx="2" fill="none" stroke="#F2C94C" stroke-width="2.4"/><path d="M0,-74 V-41" stroke="#FBF6EA" stroke-width="6"/><path d="M-9,-75 Q0,-68 9,-75" stroke="#FBF6EA" stroke-width="6" fill="none" stroke-linecap="round"/>`;
 if (job === 'kid' && !WN) g += `<path d="M-23,-62 H23 M-24,-52 H24 M-24,-42 H24" stroke="#FBF6EA" stroke-width="4"/><path d="M-15,-74 V-34 M15,-74 V-34" stroke="#E2483C" stroke-width="4.4" stroke-linecap="round"/>`;
 g += A.front;
-if (SM) g += [-1, 1].map(d => `<path d="M${17 * d},-71 L${24 * d},-66 L${22 * d},-58 L${15 * d},-62Z" fill="${J.top}" stroke="${J.top}" stroke-width="3" stroke-linejoin="round"/>`).join('');
+if (SM) g += [-1, 1].filter(d => !nw.includes(d)).map(d => `<path d="M${17 * d},-71 L${24 * d},-66 L${22 * d},-58 L${15 * d},-62Z" fill="${J.top}" stroke="${J.top}" stroke-width="3" stroke-linejoin="round"/>`).join('');
 if (job === 'pilot') g += `<path d="M-35.5,-45 l8,3 M-34.6,-41 l7,2.6 M35.5,-45 l-8,3 M34.6,-41 l-7,2.6" stroke="#F2C94C" stroke-width="2" stroke-linecap="round"/>`;
 if (!o.arms) {
 if (job === 'sec') g += `<rect x="29" y="-40" width="4.4" height="20" rx="2" fill="#33363E"/><circle cx="31.2" cy="-13" r="8" fill="none" stroke="#33363E" stroke-width="3.4"/>`;
@@ -2493,12 +2507,29 @@ const w = wearSV(), slot = WEAR_BY[id][1]; if (w.on[slot] === id) delete w.on[sl
 }
 const HAND_K = { i_coin: 1.35, i_cap: 1.2, i_phone: 1.35, i_lens: 1.1, i_sogo: 1.15, i_paper: 1.1, i_wrench: 1.15, i_tulip: 1.3, i_umb: 0.8, i_scan: 0.8, i_windmill: 1.25, i_dango: 1.05 };
 const handK = w => { const k = HAND_K[w[0]] || 1; return k === 1 ? w[4] : (hx, hy) => `<g transform="translate(${f1(hx)},${f1(hy)}) scale(${k}) translate(${f1(-hx)},${f1(-hy)})">${w[4](hx, hy)}</g>`; };
+const NY_ARM2 = {
+down: () => ['M-19,-68 Q-32,-58 -30,-38', 'M19,-68 Q32,-58 30,-38'],
+up: () => { const w = Math.sin(T * 14) * 3; return [`M-19,-68 Q-36,-84 ${f1(-30 + w)},-104`, `M19,-68 Q36,-84 ${f1(30 - w)},-104`]; },
+salute: () => ['M-19,-68 Q-32,-58 -30,-38', 'M19,-68 Q46,-72 31,-100'],
+fold: NY_ARM.fold,
+wave: () => { const a = Math.sin(T * 7) * 8; return ['M-19,-68 Q-32,-58 -30,-38', `M19,-68 Q44,-76 ${f1(46 + a)},-102`]; },
+stir: () => { const a = Math.sin(T * 5) * 5, b = Math.cos(T * 5) * 3; return [`M-19,-66 Q-40,-56 ${f1(-46 - a)},${f1(-48 + b)}`, 'M19,-68 Q32,-58 30,-38']; },
+point: () => ['M-19,-67 Q-42,-72 -56,-78', 'M19,-68 Q32,-58 30,-38'],
+};
+const wearOld = id => !id || WEAR_BY[id][3] === 'mini' || ['t_mok', 't_jang', 't_kku', 't_saek', 't_tam'].includes(id);
+function nyArms2(ps, fr, col, cuff) {
+const ln = p => `<path d="${p}" stroke="${G_OUT}" stroke-width="18.2" fill="none" stroke-linecap="round"/><path d="${p}" stroke="${col}" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+const hand = p => { const [x, y] = nyEnd(p); return (col !== G_TAN && col !== D_TAN ? `<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="${G_OUT}" stroke-width="1.4" opacity=".55"/>` : '') + gPaw(x, y, cuff); };
+return { back: ps.filter((_, i) => !fr.includes(i)).map(ln).join(''), front: ps.filter((_, i) => fr.includes(i)).map(ln).join('') + ps.map(hand).join('') };
+}
 function wearNyam(x, y, s, arms, on) {
 const top = WEAR_BY[on.top], hat = WEAR_BY[on.hat], hand = WEAR_BY[on.hand];
 if (!top && !hat && !hand) return nyamBase(x, y, s, arms);
-const bob = arms !== 'up' ? Math.sin(T * 2.2 + x * 0.01) * 1.2 : 0, ps = (NY_ARM[arms] || NY_ARM.down)(), hf = hand && handK(hand), item = hand ? hf(...nyEnd(ps[1])) : '';
+const nw = !wearOld(on.top), AR = nw ? NY_ARM2 : NY_ARM;
+const bob = arms !== 'up' ? Math.sin(T * 2.2 + x * 0.01) * 1.2 : 0, ps = (AR[arms] || AR.down)(), hf = hand && handK(hand), item = hand ? hf(...nyEnd(ps[1])) : '';
 const arm = (col, cuff) => p => gArm(p, col, 13) + gPaw(...nyEnd(p), cuff), bk = arms === 'up' ? [0, 1] : arms === 'wave' ? [1] : [];
-const fn = (col, cuff) => ({ back: bk.map(i => arm(col, cuff)(ps[i])).join(''), front: ps.filter((_, i) => !bk.includes(i)).map(arm(col, cuff)).join('') + item });
+const fn = nw ? (col, cuff) => { const A = nyArms2(ps, arms === 'fold' ? [0, 1] : [], col, cuff); A.front += item; return A; }
+: (col, cuff) => ({ back: bk.map(i => arm(col, cuff)(ps[i])).join(''), front: ps.filter((_, i) => !bk.includes(i)).map(arm(col, cuff)).join('') + item });
 fn.ps = ps; fn.bk = bk; fn.item = item;
 let g = top ? top[4](x, y + bob, s, fn, arms === 'up' ? 'o' : '') : nyamBase(x, y, s, arms, hand ? hf : null);
 if (hat && !(top && top[5])) g += `<g transform="translate(${f1(x)},${f1(y + bob)}) scale(${s})">${typeof hat[4] === 'function' ? hat[4]() : hat[4]}</g>`;
