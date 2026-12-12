@@ -3170,12 +3170,12 @@ if (got && er === 'no-speech') { krJudge(got.s, got.v); return; }
 if (er === 'not-allowed') { P.blocked = 'mic'; SND.wrong(); }
 else if (er === 'service-not-allowed') { P.blocked = 'svc'; SND.wrong(); }
 else if (er === 'network') { P.msg = ['인터넷에 이어져 있어야 들을 수 있어요', T]; SND.wrong(); }
-else if (er !== 'aborted') krNone(); };
+else krNone(); };
 r.onend = () => { if (KR_R !== mine) return; done(); if (got) krJudge(got.s, got.v); else if (P.st === 'listen') krNone(); };
 P.st = 'listen'; P.lt = T; P.stopAsk = 0; P.heard = '';
 try { r.start(); } catch (e) { done(); D.er = 'start'; P.st = 'ready'; P.msg = ['마이크를 켜지 못했어요 · 한 번 더 눌러 봐요', T]; }
 }
-function krStopAsk() { P.stopAsk = 1; try { KR_R && KR_R.stop(); } catch (e) { } }
+function krStopAsk() { P.stopAsk = 1; P.sat = T; try { KR_R && KR_R.stop(); } catch (e) { } }
 function krJudge(heard, v) {
 const k = P.ws[P.i]; P.heard = heard; P.tries++;
 if (v >= KR_PASS) { P.res[P.i] = 1; P.st = 'ok'; P.at = T; SND.right(); cheer('ok', ...KR_SAY); const a = acSV(); a.kr[k] = (a.kr[k] || 0) + 1; svSave(); setTimeout(() => { if (S === 'kara' && P.st === 'ok') krNext(); }, 2300); return; }
@@ -3282,7 +3282,7 @@ return g;
 function krMic() {
 if (P.st === 'listen' && KR_R) {
 if (T - P.lt > 5 && !P.stopAsk) krStopAsk();
-if (T - P.lt > 9) { krStop(); SND.resume(); krNone(); } }
+if (T - P.lt > 9 || (P.stopAsk && T - P.sat > 2.5)) { krStop(); SND.resume(); krNone(); } }
 const live = P.st === 'listen', ready = P.st === 'ready', pulse = live ? 1 + 0.08 * Math.sin(T * 9) : ready ? 1 + 0.03 * Math.sin(T * 4) : 1;
 let g = `<g transform="translate(640,590) scale(${pulse.toFixed(3)})"${ready || live ? '' : ' opacity=".45"'}>` + (live ? `<circle r="70" fill="none" stroke="#FF5FA2" stroke-width="5" opacity="${(0.5 + 0.5 * Math.sin(T * 9)).toFixed(2)}"/>` : '')
 + `<circle r="56" fill="${live ? '#FF5FA2' : RED}" stroke="#FFFFFF" stroke-width="5"/>` + E1(0, 0, '🎤', 54) + `</g>`;
