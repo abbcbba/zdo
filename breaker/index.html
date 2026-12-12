@@ -1283,6 +1283,7 @@ canvas.ficon { width: 30px; height: 30px; flex: none; }
 .my-chip { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: 12px; border: 2.5px solid #cdbfa6; background: var(--paper); font: inherit; color: var(--ink2); text-align: left; cursor: pointer; }
 .my-chip b { font-weight: normal; font-size: 17px; color: var(--ink); } .my-chip span { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .my-chip.on { border-color: var(--ink); background: #ffe9a8; color: var(--ink); box-shadow: 0 3px 0 rgba(74,59,48,.25); }
+#screen-maker .page-head h2 { white-space: nowrap; } @media (max-width: 480px) { .mk-name { width: 118px; font-size: 16px; padding: 5px 10px; } }
 
 </style>
 </head>
@@ -1507,7 +1508,7 @@ canvas.ficon { width: 30px; height: 30px; flex: none; }
   <section id="screen-maker" class="screen page" aria-label="내 실험실 꾸미기">
     <header class="page-head">
       <button class="icon-btn back" id="mk-back" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <h2>내 실험실 꾸미기</h2><input class="mk-name" id="mk-name" maxlength="8" aria-label="판 이름">
+      <h2>실험실 꾸미기</h2><input class="mk-name" id="mk-name" maxlength="8" aria-label="판 이름">
     </header>
     <div class="page-body mk-body">
       <div class="mk-left">
