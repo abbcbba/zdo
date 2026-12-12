@@ -1029,6 +1029,38 @@ canvas.ficon { width: 30px; height: 30px; flex: none; }
 .ptable.full .pt { font-size: clamp(12px, 1.3vw, 15px); }
 @media (max-width: 480px) { .menu-copy { font-size: 12.5px; } }
 
+
+#screen-breaker .b-power, #screen-breaker .b-elems { position: relative; }
+.ibox { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; gap: 12px; padding: 8px 14px; border-radius: inherit; background: var(--card); cursor: pointer; }
+.ibox.show { display: flex; animation: iboxIn .25s ease-out; }
+@keyframes iboxIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ibox canvas.ficon { flex: 0 0 auto; width: 46px; height: 46px; }
+.ib-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ib-txt b { font-size: 18px; color: var(--ink); font-weight: normal; line-height: 1.2; }
+.ib-txt p { margin: 0; font-size: 14px; line-height: 1.35; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ib-tile { flex: 0 0 auto; position: relative; display: grid; place-items: center; width: 58px; height: 62px; border-radius: 12px; border: 3px solid var(--ink); background: var(--c); color: #2a2018; }
+.ib-tile b { font-size: 26px; font-weight: normal; }
+.ib-tile small { position: absolute; top: 2px; left: 6px; font-size: 13px; }
+.ib-tile.mol { width: auto; min-width: 58px; padding: 0 8px; --c: #9ff2e6; }
+@media (min-aspect-ratio: 1/1) and (min-width: 760px) and (min-height: 501px) {
+  .ibox { bottom: auto; min-height: 150px; flex-direction: column; align-items: flex-start; text-align: left; box-shadow: 0 4px 0 rgba(0,0,0,.08); }
+}
+.b-legend li.hit { animation: chipPop .5s ease-out; }
+
+@media not all and (min-aspect-ratio: 1/1) {
+  #screen-breaker .b-legend { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; gap: 2px; }
+  #screen-breaker .b-legend::-webkit-scrollbar { display: none; }
+  #screen-breaker .b-legend li { flex: 0 0 76px; }
+  #screen-breaker .b-legend li.dim { flex: 1 1 auto; }
+  #screen-breaker .elem-strip { grid-template-rows: repeat(2, 44px); grid-auto-rows: 44px; gap: 3px; }
+  #screen-breaker .echip { padding: 0; min-width: 0; }
+  #screen-breaker .echip .sym { font-size: clamp(13px, 4.2vw, 18px); }
+  #screen-breaker .echip .cnt { font-size: 12px; }
+}
+
+.hud-stat span { color: #5e4f3e; font-size: 13px; }
+@media not all and (min-aspect-ratio: 1/1) { .ibox { padding: 6px 12px; gap: 10px; } .ib-txt { gap: 1px; } .ib-txt b { font-size: 16px; } .ib-txt p { font-size: 13px; -webkit-line-clamp: 2; } }
+
 </style>
 </head>
 <body>
@@ -1159,6 +1191,7 @@ canvas.ficon { width: 30px; height: 30px; flex: none; }
         <h3>이 레벨의 원소 효과</h3>
         <div class="b-now" id="b-now"></div>
         <ul class="b-legend" id="b-legend"></ul>
+        <div class="ibox" id="b-pinfo" aria-live="polite"></div>
       </aside>
       <aside class="panel b-side-bear"><div class="game-bear" id="b-bear"></div><p class="key-hint">방향키 · 마우스로 받침 움직이기<br>Space 발사 · P 정지</p></aside>
     </div>
@@ -1166,6 +1199,7 @@ canvas.ficon { width: 30px; height: 30px; flex: none; }
       <div class="panel p-elems b-elems">
         <h3>원소 수집 <small id="b-elems-sum">0조각</small></h3>
         <div class="elem-strip" id="b-strip"></div>
+        <div class="ibox" id="b-einfo" aria-live="polite"></div>
       </div>
     </div>
     <div class="field-area">
@@ -3714,7 +3748,13 @@ V.addZap = function (x, y, to) { this.zaps.push({ x: x, y: y, to: to, t: 0 }); }
 V.addRing = function (x, y, color, max, dur) { this.rings.push({ x: x, y: y, color: color, t: 0, max: max || 60, dur: dur || 400 }); };
 V.addWave = function (y, color) { this.waves.push({ y: y, color: color, t: 0 }); };
 V.flash = function (color, a) { this.flashC = color; this.flashA = Math.max(this.flashA, a); };
-V.word = function (text, x, y, color) { this.words.push({ text: text, x: x, y: y, color: color || '#fff', t: 0 }); if (this.words.length > 8) this.words.shift(); };
+V.word = function (text, x, y, color) {
+for (var k = 0, moved = true; moved && k < 4; k++) {
+moved = false;
+for (var i = 0; i < this.words.length; i++) { var o = this.words[i]; if (o.t < 600 && Math.abs(o.x - x) < 90 && Math.abs(o.y - o.t / 900 * 26 - y) < 26) { y -= 28; moved = true; } }
+}
+this.words.push({ text: text, x: x, y: Math.max(20, y), color: color || '#fff', t: 0 }); if (this.words.length > 8) this.words.shift();
+};
 V._bg = function () {
 if (this.bg) return this.bg;
 var cv = document.createElement('canvas'); cv.width = this.canvas.width; cv.height = this.canvas.height;
@@ -3872,8 +3912,9 @@ this.fx.draw(ctx, W, H);
 for (i = this.words.length - 1; i >= 0; i--) {
 var wd = this.words[i]; wd.t += dt; if (wd.t > 900) { this.words.splice(i, 1); continue; }
 var p4 = wd.t / 900, sc = p4 < .15 ? .6 + p4 / .15 * .6 : 1.2 - Math.min(.2, (p4 - .15) * .5);
-ctx.save(); ctx.globalAlpha = p4 > .7 ? (1 - p4) / .3 : 1; ctx.translate(wd.x, wd.y - p4 * 26); ctx.scale(sc, sc);
-ctx.font = '22px Jua, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+ctx.font = '22px Jua, system-ui, sans-serif';
+var hw = ctx.measureText(wd.text).width * 0.62 + 6, wx = Math.max(hw, Math.min(W - hw, wd.x));
+ctx.save(); ctx.globalAlpha = p4 > .7 ? (1 - p4) / .3 : 1; ctx.translate(wx, wd.y - p4 * 26); ctx.scale(sc, sc); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 ctx.lineWidth = 5; ctx.strokeStyle = '#2a1e14'; ctx.strokeText(wd.text, 0, 0); ctx.fillStyle = wd.color; ctx.fillText(wd.text, 0, 0);
 ctx.restore();
 }
@@ -4039,6 +4080,39 @@ while (box.children.length > 5) box.firstChild.remove();
 }
 function banner(text) { var b = $('#b-banner'); b.textContent = text; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 function xy(br) { return { x: br.x + br.w / 2, y: br.y + br.h / 2 }; }
+function InfoBox(sel) {
+var box = $(sel), q = [], t = null, cur = null;
+function next() {
+clearTimeout(t);
+if (!q.length) { box.classList.remove('show'); cur = null; return; }
+cur = q.shift(); box.innerHTML = cur.html; box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+if (cur.icons) UI.drawIcons(sel);
+t = setTimeout(next, cur.ms || 4000);
+}
+box.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); next(); });
+return {
+add: function (item) { if (q.length >= 6) q.shift(); q.push(item); if (!cur) next(); },
+clear: function () { q = []; clearTimeout(t); cur = null; box.classList.remove('show'); box.innerHTML = ''; }
+};
+}
+var fxInfo = InfoBox('#b-pinfo'), elInfo = InfoBox('#b-einfo'), fxSaid = {};
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+function fxFired(k, el) {
+var li = document.querySelector('#b-legend li[data-pw="' + k + '"]'), ul = li && li.parentNode;
+if (li && ul.firstElementChild !== li) { ul.insertBefore(li, ul.firstElementChild); ul.scrollLeft = 0; }
+if (li) { li.classList.remove('hit'); void li.offsetWidth; li.classList.add('hit'); }
+var f = ET.EFFECTS[k];
+if (!f || fxSaid[k]) return;
+fxSaid[k] = 1;
+var who = el || (li ? li.querySelector('.act').textContent.split(' · ')[0] : '');
+fxInfo.add({ icons: true, html: '<canvas class="ficon" data-icon="' + f.icon + '" data-col="' + f.color + '" width="56" height="56"></canvas>'
++ '<div class="ib-txt"><b>' + esc((who ? who + ' · ' : '') + f.name) + '</b><p>' + esc(f.text) + '</p></div>' });
+}
+function elementCard(sym) {
+var e = ET.ELEMENT_MAP[sym], line = e.desc || (e.category + ' · ' + e.period + '주기' + (e.group ? ' · ' + e.group + '족' : '') + ' · 실온에서 ' + e.state);
+elInfo.add({ html: '<span class="ib-tile" style="--c:' + e.color + '"><small>' + e.number + '</small><b>' + e.symbol + '</b></span>'
++ '<div class="ib-txt"><b>' + e.number + ' · ' + esc(e.name) + ' · ' + esc(e.nameEn) + '</b><p>' + esc(line) + '</p></div>' });
+}
 function layout() {
 if (UI.current !== 'breaker') return;
 var area = $('#screen-breaker .field-area'), scr = $('#screen-breaker');
@@ -4053,6 +4127,8 @@ var used = 0;
 var gap = parseFloat(cs.rowGap) || 8;
 availH = Math.min(availH, scr.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - used - gap * 3 - 10);
 }
+var strip = $('#b-strip'), n = strip.children.length;
+strip.style.gridTemplateColumns = !/left/.test(cols) && n ? 'repeat(' + Math.max(8, Math.ceil(n / 2)) + ', minmax(0, 1fr))' : '';
 var availW = Math.max(120, innerW - sideW - 10);
 availH = Math.max(160, availH);
 var w = Math.floor(Math.min(availW, availH * ET.BreakerGame.W / ET.BreakerGame.H));
@@ -4082,7 +4158,7 @@ view.fx.dissolve(br.x + br.w / 2, br.y, br.h, e.color, '');
 view.fx.shake(1 + br.max * .5);
 if (d.how === 'ball' || d.how === 'diamond') Audio.play('bbreak', br.max);
 var res = collection.processClear([{ el: br.el }], 1);
-res.discovered.forEach(function (sym) { deps.toast(sym); setBear({ arms: 'point', mouth: 'o', flask: ET.ELEMENT_MAP[sym].color }, 2000); });
+res.discovered.forEach(function (sym) { elementCard(sym); Audio.play('discover'); setBear({ arms: 'point', mouth: 'o', flask: ET.ELEMENT_MAP[sym].color }, 2000); });
 var pop = {}; pop[br.el] = true;
 UI.updateStrip(collection.session, collection.newFound, pop, '#b-strip', '#b-elems-sum');
 if (res.completed) pendingCelebrate = true;
@@ -4095,6 +4171,7 @@ view.word((c.mystery ? '깜짝! ' : '') + f.name + '!', px, py - 30, f.color);
 Audio.play({ split: 'molecule', balloon: 'balloon', long: 'stretch', diamond: 'diamond', glass: 'glass', hammer: 'hammer', coin: 'coin', magnet: 'zap', fire: 'boom', heartcap: 'level', hero: 'fanfare', gum: 'soft' }[c.fx] || 'power');
 if (c.fx === 'coin') { for (var i = 0; i < 14; i++) view.fx.burst(px + (i - 7) * 6, py - 10, '#ffd23f', 2, 1); popup('+' + (c.el === 'Au' ? 150 : 80) + ' 반짝!', 'pts', 0.8); }
 setBear({ arms: 'point', mouth: 'o', flask: f.color }, 1600);
+fxFired(c.fx, c.el);
 updateNow();
 });
 game.on('modEnd', function () { Audio.play('powerEnd'); updateNow(); });
@@ -4116,8 +4193,9 @@ case 'nuke': view.flash('#f6ffd0', 1); view.addRing(f.x, f.y, '#c6f25a', f.r, 70
 view.fx.burst(f.x, f.y, '#c6f25a', 40, 1.8); view.word('아주 큰 에너지!', f.x, f.y, '#c6f25a'); Audio.play('nuke'); break;
 }
 setBear({ arms: 'up', mouth: 'o' }, 1200);
+fxFired(f.kind, f.el);
 });
-game.on('shield', function (d) { var p = xy(d.brick); view.addRing(p.x, p.y, '#c9b8ff', 30, 260); if (!d.brick._said) { d.brick._said = 1; view.word('끄떡없음', p.x, p.y - 14, '#e2d8ff'); } });
+game.on('shield', function (d) { var p = xy(d.brick); view.addRing(p.x, p.y, '#c9b8ff', 30, 260); if (!d.brick._said) { d.brick._said = 1; view.word('끄떡없음', p.x, p.y - 14, '#e2d8ff'); } fxFired('shield', d.brick.el); });
 game.on('gum', function (d) { view.word('딱!', d.x, ET.BreakerGame.PAD_Y - 24, '#ff8fbd'); Audio.play('soft'); updateNow(); });
 game.on('fever', function () { view.flash('#ffe066', .35); view.word('FEVER!', ET.BreakerGame.W / 2, ET.BreakerGame.H * .5, '#ffe066'); Audio.play('fanfare'); updateNow(); });
 game.on('spark', function (d) { view.fx.burst(d.x, d.y, '#ff7a3d', 6, .5); Audio.play('bhit', 1); });
@@ -4128,7 +4206,8 @@ game.on('combo', function (d) {
 var mo = d.mol, data = Storage.get();
 data.molecules[mo.id] = (data.molecules[mo.id] || 0) + 1; data.stats.moleculesMade = (data.stats.moleculesMade || 0) + 1; Storage.saveSoon();
 view.flash('#ffffff', .25); view.word(mo.formula + '!', ET.BreakerGame.W / 2, ET.BreakerGame.H * .42, '#9ff2e6');
-UI.note(mo.formula + ' ' + mo.name + ' 콤보! +' + d.bonus, mo.haz && mo.haz.length); Audio.play('molecule');
+elInfo.add({ ms: 3200, html: '<span class="ib-tile mol"><b>' + esc(mo.formula) + '</b></span><div class="ib-txt"><b>' + esc(mo.name) + ' 콤보! +' + d.bonus + '</b><p>' + (mo.haz && mo.haz.length ? '만지거나 먹으면 안 돼요' : '블록을 이어 깨서 분자를 만들었어요') + '</p></div>' });
+Audio.play('molecule');
 });
 game.on('lifeLost', function (n) { Audio.play('lifeLost'); view.fx.shake(8); popup(n > 0 ? '앗! 하트 ' + n + '개 남았어요' : '앗!', 'big', 0.55); setBear({ eyes: 'closed' }, 1500); });
 game.on('end', function (d) { finish(d); });
@@ -4194,7 +4273,7 @@ var app = {
 game: game, view: view, layout: layout,
 start: function (level) {
 clearTimeout(overTimer);
-recorded = false; pendingCelebrate = false;
+recorded = false; pendingCelebrate = false; fxSaid = {}; fxInfo.clear(); elInfo.clear();
 collection.resetSession();
 view.fx.clear();
 UI.show('breaker'); layout();
@@ -4218,7 +4297,7 @@ resume: function () { return game.resume(); },
 isPaused: function () { return game.state === 'paused'; },
 quit: function () {
 if (game.state === 'playing' || game.state === 'paused') { if (game.score > 0 || game.playTime > 3000) record(); }
-clearTimeout(overTimer); UI.overlay('ov-intro', false);
+clearTimeout(overTimer); UI.overlay('ov-intro', false); fxInfo.clear(); elInfo.clear();
 game.reset(game.level);
 },
 press: function (a) { if (a === 'left' || a === 'right') game.press(a); else if (a === 'hardDrop' || a === 'rotateCW') game.launch(); },
