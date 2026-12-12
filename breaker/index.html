@@ -62,7 +62,8 @@ button { font: inherit; color: inherit; }
 b, strong { font-weight: normal; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-#app { position: fixed; top: 0; left: 0; right: 0; height: var(--app-h, 100%); overflow: hidden; }   
+#app { position: fixed; top: 0; left: 0; right: 0; height: 100%; overflow: hidden; }
+html.vp-short { --safe-b: 0px; }   
 
 
 .bg-lab { position: absolute; inset: 0; pointer-events: none;
@@ -1285,6 +1286,13 @@ canvas.ficon { width: 30px; height: 30px; flex: none; }
 .my-chip.on { border-color: var(--ink); background: #ffe9a8; color: var(--ink); box-shadow: 0 3px 0 rgba(74,59,48,.25); }
 #screen-maker .page-head h2 { white-space: nowrap; } @media (max-width: 480px) { .mk-name { width: 118px; font-size: 16px; padding: 5px 10px; } }
 
+.echip .cnt { opacity: .55; }
+@media not all and (min-aspect-ratio: 1/1) { #screen-breaker .echip .sym { font-size: clamp(15px, 4.8vw, 21px); } #screen-breaker .echip .cnt { font-size: 10px; line-height: 1; } #screen-breaker .echip { gap: 0; } }
+.hero-wrap { position: relative; display: grid; }
+.play-pill[hidden] { display: none; }
+.play-pill.pick { top: -14px; right: 14px; font: inherit; font-size: 16px; animation: none; cursor: pointer; z-index: 2; padding: 2px 14px; }
+@media (max-height: 500px) and (orientation: landscape) { .play-pill.pick { font-size: 13px; top: -10px; padding: 0 10px; } }
+
 </style>
 </head>
 <body>
@@ -1305,10 +1313,10 @@ canvas.ficon { width: 30px; height: 30px; flex: none; }
       </div>
 
       <nav class="menu-main">
-        <button class="btn btn-mode btn-hero mode-b" data-nav="breaker">
+        <div class="hero-wrap"><button class="btn btn-mode btn-hero mode-b" data-nav="continue">
           <span class="mini mini-b" aria-hidden="true"><i class="bk k1"></i><i class="bk k2"></i><i class="bk k3"></i><i class="bk k4"></i><i class="bk k5"></i><i class="ball"></i><i class="pad"></i></span>
-          <span class="mtxt"><b>원소 브레이커</b><small id="menu-b-sub">레벨 1부터 · 1분 실험</small></span><span class="play-pill">시작!</span>
-        </button>
+          <span class="mtxt"><b>원소 브레이커</b><small id="menu-b-sub">레벨 1부터 · 1분 실험</small></span><span class="play-pill" id="menu-start-pill">시작!</span>
+        </button><button class="play-pill pick" id="menu-pick" data-nav="breaker" hidden>레벨 고르기</button></div>
         <div class="menu-sub">
           <button class="btn btn-card btn-codex" data-nav="codex">
             <span class="cx-top"><b>원소 도감</b><small><b id="menu-found">0</b>/<span class="el-total">118</span></small></span>
@@ -3063,7 +3071,7 @@ maxCombo: 0, tetrises: 0, fragments: 0, moleculesMade: 0
 settings: { sound: true, ghost: true, vibrate: true },
 celebrated: false,
 celebratedN: 0,
-breaker: { best: 0, games: 0, wins: 0, bestStage: 0, nextSet: 0, bricks: 0, stars: [], seenFx: [], bonusLives: 0, stamps: [], lvTab: 0, badges: [] },
+breaker: { best: 0, games: 0, wins: 0, bestStage: 0, nextSet: 0, bricks: 0, stars: [], seenFx: [], bonusLives: 0, stamps: [], lvTab: 0, badges: [], last: 0 },
 maker: { s0: { name: '', cells: '', start: '', best: 0 }, s1: { name: '', cells: '', start: '', best: 0 }, s2: { name: '', cells: '', start: '', best: 0 } },
 onsen: { made: '', mine: '' },
 blocks: { stars: [] },
@@ -6025,6 +6033,7 @@ $('#b-stage').previousElementSibling.textContent = isOn ? '온천' : isMk ? '실
 on.t = 0; on.cur = null; on.curT = 0; on.babyT = 0; clearInterval(rev.timer);
 UI.show('breaker'); layout();
 var bl = Storage.get().breaker, extra = Math.min(9, bl.bonusLives || 0);
+if (bl.last !== level) { bl.last = level; Storage.saveSoon(); }
 game.setup(level, extra);
 if (extra) { bl.bonusLives = 0; Storage.save(); setTimeout(function () { popup('퀴즈 덤 하트 +' + extra + '!', 'big', 0.55); Audio.play('coin'); }, 600); }
 last = {};
@@ -6253,7 +6262,10 @@ $('#menu-found').textContent = f;
 $('#menu-bar').style.width = (f / ET.ELEMENTS.length * 100) + '%';
 var bk = S().get().breaker, stars = bk.stars.reduce(function (x, y) { return x + (y || 0); }, 0), nextLv = 1;
 for (var lv = 1; lv <= ET.BreakerGame.LEVELS; lv++) if (S().levelOpen(lv)) nextLv = lv;
-$('#menu-b-sub').textContent = (stars ? '레벨 ' + nextLv + '까지 열림 · ★ ' + stars + '/' + (ET.BreakerGame.LEVELS + ET.Onsen.COUNT) * 3 : '레벨 30개 · 1분 실험') + (bk.bonusLives ? ' · 덤 하트 +' + bk.bonusLives : '');
+var cont = UI.continueLevel();
+$('#menu-pick').hidden = !cont; $('#menu-start-pill').hidden = !!cont;
+if (cont) $('#menu-b-sub').textContent = '이어서 하기 · ' + UI.levelLabel(cont) + (bk.bonusLives ? ' · 덤 하트 +' + bk.bonusLives : '');
+else $('#menu-b-sub').textContent = (stars ? '레벨 ' + nextLv + '까지 열림 · ★ ' + stars + '/' + (ET.BreakerGame.LEVELS + ET.Onsen.COUNT) * 3 : '레벨 30개 · 1분 실험') + (bk.bonusLives ? ' · 덤 하트 +' + bk.bonusLives : '');
 var d = S().get(), rec = ET.ELEMENTS.filter(function (e) { return d.elements[e.symbol].found; })
 .sort(function (a, b) { return (d.elements[b.symbol].firstFound || 0) - (d.elements[a.symbol].firstFound || 0); }).slice(0, 8);
 $('#menu-recent').innerHTML = rec.length ? rec.map(function (e) { return '<i style="--c:' + e.color + '">' + e.symbol + '</i>'; }).join('') : '<span>놀이에서 원소를 찾아 도감을 채워요!</span>';
@@ -6505,6 +6517,15 @@ if (UI._fw) UI._fw.stop();
 var cb = UI._celebrateClose; UI._celebrateClose = null;
 if (cb) cb();
 },
+continueLevel: function () {
+var bk = S().get().breaker, lv = +bk.last || 0;
+if (!lv) return 0;
+if (ET.Maker.is(lv)) return ET.Maker.open() && ET.Maker.count(lv - ET.Maker.FIRST) ? lv : 0;
+if (lv < 1 || lv > ET.Onsen.LAST || !S().levelOpen(lv)) return 0;
+var end = lv <= 30 ? 30 : lv <= 50 ? 50 : ET.Onsen.LAST;
+return (bk.stars[lv - 1] || 0) > 0 && lv < end && S().levelOpen(lv + 1) ? lv + 1 : lv;
+},
+levelLabel: function (lv) { return ET.Maker.is(lv) ? ET.Maker.name(lv - ET.Maker.FIRST) : ET.Onsen.is(lv) ? '온천 ' + ET.Onsen.num(lv) : '레벨 ' + lv; },
 renderLevels: function (mode) {
 var blocks = mode === 'blocks', d = blocks ? S().get().blocks : S().get().breaker, N = blocks ? ET.BLOCK_LEVELS : ET.BreakerGame.LEVELS + ET.Onsen.COUNT;
 var open1 = blocks ? S().blockOpen : S().levelOpen, total = 0, lvs = [], nexts = {};
@@ -6690,8 +6711,7 @@ var st = root.navigator.standalone || (root.matchMedia && root.matchMedia('(disp
 var portrait = root.innerHeight >= root.innerWidth, sw = root.screen || {};
 var full = portrait ? Math.max(sw.width || 0, sw.height || 0) : Math.min(sw.width || 0, sw.height || 0);
 var el = document.documentElement;
-if (st && full && root.innerHeight < full - 2 && full - root.innerHeight < 120) el.style.setProperty('--app-h', full + 'px');
-else el.style.removeProperty('--app-h');
+el.classList.toggle('vp-short', !!(st && full && root.innerHeight < full - 2 && full - root.innerHeight < 120));
 }
 fitAppHeight();
 root.addEventListener('resize', fitAppHeight);
@@ -6776,6 +6796,7 @@ if (nav) {
 Audio.play('click');
 var to = nav.getAttribute('data-nav');
 if (to === 'blocks' || to === 'start') { state.levelMode = 'blocks'; UI.show('levels'); }
+else if (to === 'continue') { var cl = UI.continueLevel(); if (cl) startBreaker(cl); else { state.levelMode = 'breaker'; UI.show('levels'); } }
 else if (to === 'breaker') { state.levelMode = 'breaker'; UI.show('levels'); } else UI.show(to);
 return;
 }
