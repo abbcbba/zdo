@@ -1,4 +1,4 @@
-const C='tools-r3-3dcfc549ec3e', A='tools-assets';
+const C='tools-r3-a88cb9e50235', A='tools-assets';
 const FILES=['./','index.html','manifest.webmanifest','icon-2feaea50-180.png','icon-2feaea50-192.png','icon-2feaea50-512.png'];
 const ASSETS=[];
 let filling=null;
