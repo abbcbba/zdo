@@ -1,4 +1,4 @@
-const C='breaker-r3-7ce7061c965f', A='breaker-assets';
+const C='breaker-r3-3576e3e2b4cb', A='breaker-assets';
 const FILES=['./','index.html','manifest.webmanifest','icon-7aac2616-180.png','icon-7aac2616-192.png','icon-7aac2616-512.png'];
 const ASSETS=[];
 let filling=null;
