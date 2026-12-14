@@ -1075,6 +1075,9 @@ canvas.ficon { width: 30px; height: 30px; flex: none; }
 .on-pot .pc i { font-style: normal; }
 .on-pot .pc.full { border: 2px solid #7fb36a; background: #d9f3cf; color: var(--ink); }
 .on-pot .pc-done { font-size: 13px; color: #2e7d32; }
+
+.on-cap .on-pot { display: flex; -webkit-line-clamp: none; overflow: hidden; } .on-cap b small { font-size: .8em; color: var(--ink2); margin-left: .3em; }
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) { #screen-breaker.stack.onsen .b-power { display: none !important; } }
 @media (min-width: 600px) and (max-aspect-ratio: 1/1) { .on-cap b { font-size: 20px; } .on-cap span { font-size: 16px; } .on-cap { padding: 6px 14px; height: 62px; } }
 
 @media (min-aspect-ratio: 1/1) and (min-width: 760px) and (min-height: 501px) {
@@ -6609,6 +6612,7 @@ var f = ET.EFFECTS[k];
 if (!f || fxSaid[k]) return;
 fxSaid[k] = 1;
 var who = el || (li ? li.querySelector('.act').textContent.split(' · ')[0] : '');
+if (game.onsen && !$('#b-pinfo').offsetParent) { cap({ html: '<b>' + esc((who ? who + ' · ' : '') + f.name) + '</b><span>' + esc(f.text) + '</span>', ms: 2600 }); return; }
 fxInfo.add({ icons: true, html: '<canvas class="ficon" data-icon="' + f.icon + '" data-col="' + f.color + '" width="56" height="56"></canvas>'
 + '<div class="ib-txt"><b>' + esc((who ? who + ' · ' : '') + f.name) + '</b><p>' + esc(f.text) + '</p></div>' });
 }
@@ -6689,7 +6693,9 @@ function capIdle() {
 var o = game.onsen, s = o && o.plan[o.cur], box = $('#on-cap');
 if (capOn || !o) return;
 box.className = 'on-cap idle';
-box.innerHTML = s ? '<b>지금 만들 것 · ' + s.formula + ' ' + esc(s.short) + '</b><span>밝은 블록을 깨서 냄비에 모아요</span>' : '<b>오늘의 탕 완성!</b>';
+var slim = !$('#on-pot').offsetParent;
+box.innerHTML = !s ? '<b>오늘의 탕 완성!</b>' : slim ? '<b>지금 만들 것 · ' + s.formula + ' ' + esc(s.short) + ' <small>' + (o.idx + 1) + '/' + o.plan.length + '</small></b><span class="on-pot">' + $('#on-pot').innerHTML + '</span>'
+: '<b>지금 만들 것 · ' + s.formula + ' ' + esc(s.short) + '</b><span>밝은 블록을 깨서 냄비에 모아요</span>';
 }
 function capClear() { capQ = []; clearTimeout(capT); capOn = false; on.spotT = 0; $('#on-cap').innerHTML = ''; }
 $('#on-cap').addEventListener('pointerdown', function (e) { e.preventDefault(); on.spotT = 0; capNext(); });
@@ -6790,6 +6796,7 @@ scr.classList.toggle('stack', !on.wide); scr.classList.toggle('fx-fold', !on.wid
 elBase(); itemsPlace();
 var sideW = /left/.test(cols) ? (onsenOn ? (innerW > 900 ? 340 : 300) : innerW > 900 ? 2 * 210 + 40 : 2 * 150 + 30) : 0;
 view.resize(60);
+var picBox = $('#b-onpic'); picBox.style.width = ''; picBox.style.justifySelf = '';
 var availH = area.clientHeight - 10;
 if (!/left/.test(cols)) {
 var used = 0;
@@ -6802,6 +6809,11 @@ strip.style.gridTemplateColumns = !/left/.test(cols) && n ? 'repeat(' + Math.max
 var availW = Math.max(120, innerW - sideW - 10);
 availH = Math.max(160, availH);
 var w = Math.floor(Math.min(availW, availH * ET.BreakerGame.W / ET.BreakerGame.H));
+if (!on.wide && onsenOn && innerW < 600) {
+var pr = picBox.getBoundingClientRect(), pk = 500 / 1120, fk = ET.BreakerGame.H / ET.BreakerGame.W, rest = pr.height - pr.width * pk;
+w = Math.max(w, Math.floor(Math.min(availW, (availH + pr.height - rest - 10 * pk) / (pk + fk))));
+picBox.style.width = (w + 10) + 'px'; picBox.style.justifySelf = 'center';
+}
 area.style.width = (w + 10) + 'px'; area.style.justifySelf = 'center';
 view.resize(w);
 }
