@@ -489,6 +489,8 @@ return chimaGom(384, 590 + bob(3), { k: 1, s: 0.48, arms: momArms, T }) + flower
 };
 const MA_SNACK = ['gyul', 'gyul', 'ddalgi', 'ddalgi', 'hwajeon', 'hwajeon', 'chamoe', 'chamoe', 'aengdu', 'aengdu', 'subak', 'subak', 'oksusu', 'oksusu', 'songpyeon', 'songpyeon', 'gam', 'gam', 'goguma', 'goguma', 'patjuk', 'patjuk', 'gyul', 'gyul'];;
 const MA_SNACK_NAME = { gyul: '귤', ddalgi: '딸기', hwajeon: '화전', chamoe: '참외', aengdu: '앵두', subak: '수박', oksusu: '옥수수', songpyeon: '송편', gam: '감', goguma: '군고구마', patjuk: '팥죽' };;
+const MA_SAKKAT = `<path d="M-46,-108 Q0,-100 46,-108 L4,-141 Q0,-144 -4,-141Z" fill="#E2C47E" stroke="#7A5A28" stroke-width="3" stroke-linejoin="round"/><path d="M-30,-113 L0,-138 L30,-113 M-14,-108 L0,-138 L14,-108" stroke="#A8823E" stroke-width="2" fill="none"/><path d="M-46,-108 Q0,-100 46,-108" stroke="#7A5A28" stroke-width="4" fill="none"/>`;
+const MA_SUGEON = `<path d="M-30,-96 Q-32,-124 0,-127 Q32,-124 30,-96 Q24,-110 0,-112 Q-24,-110 -30,-96Z" fill="#FBFBF6" stroke="#9A9A8E" stroke-width="2.4"/><path d="M28,-104 q14,-2 16,8 M28,-104 q10,6 8,16" stroke="#FBFBF6" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M28,-104 q14,-2 16,8 M28,-104 q10,6 8,16" stroke="#9A9A8E" stroke-width="1.2" fill="none"/>`;
 const EX_TALL = 280;
 function rotHint() {
 if (EX <= EX_TALL) return '';
@@ -1505,7 +1507,21 @@ if (o.shadow !== false) g += `<ellipse cx="0" cy="2" rx="26" ry="6" fill="rgba(0
 const bare = SM && job !== 'mom';
 g += [-21, 4].map(a => `<rect x="${a}" y="-36" width="17" height="36" rx="8" fill="${bare ? G_TAN : J.leg}" stroke="${G_OUT}" stroke-width="${G_SW}"/><rect x="${a}" y="-9" width="17" height="9" rx="4" fill="${J.shoe}" stroke="${G_OUT}" stroke-width="${G_SW}"/>`).join('');
 if (bare) g += [-21, 4].map(a => `<rect x="${a}" y="-36" width="17" height="17" rx="5" fill="${J.leg}" stroke="${G_OUT}" stroke-width="${G_SW}"/>`).join('');
-let A = gomArms(o.arms || (job === 'marsh' ? apWands : job === 'mech' ? apWrench : 'down'), SM ? G_TAN : J.top, WN ? J.scarf : G_TAN, T);
+const ac = SM ? G_TAN : J.top, cuff = WN ? J.scarf : G_TAN, nw = [];
+let A = gomArms(o.arms || (job === 'marsh' ? apWands : job === 'mech' ? apWrench : 'down'), ac, cuff, T);
+if (fam) {
+const ln = (d, c, w) => `<path d="${d}" stroke="${G_OUT}" stroke-width="${w + 5.2}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+const arm = (cx, cy, x1, y1, d) => { const q = (a, b) => a + (b - a) * 0.38, x0 = 19 * d, y0 = -68, mx = q(x0, cx), my = q(y0, cy);
+return ln(`M${x0},${y0} Q${apF(cx)},${cy} ${apF(x1)},${y1}`, ac, 13) + (SM ? ln(`M${x0},${y0} Q${apF(mx)},${apF(my)} ${apF(q(mx, q(cx, x1)))},${apF(q(my, q(cy, y1)))}`, J.top, 16) : ''); };
+const hand = (x, y) => (SM ? '' : `<circle cx="${apF(x)}" cy="${y}" r="8" fill="none" stroke="${G_OUT}" stroke-width="1.4" opacity=".55"/>`) + gPaw(apF(x), y, cuff);
+const wv = Math.sin(T * 14) * 3, P = { down: d => [32 * d, -58, 30 * d, -38], up: d => [36 * d, -84, (30 - wv) * d, -104], point: () => [40, -78, 47 + wv, -99] };
+const put = (d, k) => { const [cx, cy, x, y] = P[k](d); nw.push(d); return [arm(cx, cy, x, y, d), hand(x, y)]; };
+if (typeof o.arms === 'function') {
+for (const d of [-1, 1]) { const old = gArm(`M${22 * d},-66 Q${33 * d},-52 ${31 * d},-40`, ac) + gPaw(31 * d, -36, cuff);
+if (A.front.includes(old)) { const [b, f] = put(d, 'down'); A = { ...A, back: A.back + b, front: A.front.replace(old, f) }; } }
+} else { const ks = { up: ['up', 'up'], point: ['down', 'point'] }[o.arms] || ['down', 'down'], [l, r] = [put(-1, ks[0]), put(1, ks[1])];
+A = { back: l[0] + r[0], front: l[1] + r[1] }; }
+}
 if (SM) {
 const slv = s => s.replace(new RegExp(`<path d="([^"]+)" stroke="${G_TAN}" stroke-width="15" fill="none" stroke-linecap="round"/>`, 'g'), (m, d) => m + `<path d="${d}" pathLength="10" stroke="${G_OUT}" stroke-width="15" fill="none" stroke-linecap="round" stroke-dasharray="5.1 20"/><path d="${d}" pathLength="10" stroke="${J.top}" stroke-width="15" fill="none" stroke-linecap="round" stroke-dasharray="4 20"/>`);
 A.back = slv(A.back); A.front = slv(A.front); }
@@ -1530,7 +1546,7 @@ if (job === 'mmom') g += `<path d="M-8,-75 Q0,-66 8,-75" stroke="#FBF6EA" stroke
 if (job === 'xmas') g += `<rect x="-25" y="-40" width="50" height="7" rx="3" fill="#22222A"/><rect x="-5" y="-41.5" width="10" height="10" rx="2" fill="none" stroke="#F2C94C" stroke-width="2.4"/><path d="M0,-74 V-41" stroke="#FBF6EA" stroke-width="6"/><path d="M-9,-75 Q0,-68 9,-75" stroke="#FBF6EA" stroke-width="6" fill="none" stroke-linecap="round"/>`;
 if (job === 'kid' && !WN) g += `<path d="M-23,-62 H23 M-24,-52 H24 M-24,-42 H24" stroke="#FBF6EA" stroke-width="4"/><path d="M-15,-74 V-34 M15,-74 V-34" stroke="#E2483C" stroke-width="4.4" stroke-linecap="round"/>`;
 g += A.front;
-if (SM) g += [-1, 1].map(d => `<path d="M${17 * d},-71 L${24 * d},-66 L${22 * d},-58 L${15 * d},-62Z" fill="${J.top}" stroke="${J.top}" stroke-width="3" stroke-linejoin="round"/>`).join('');
+if (SM) g += [-1, 1].filter(d => !nw.includes(d)).map(d => `<path d="M${17 * d},-71 L${24 * d},-66 L${22 * d},-58 L${15 * d},-62Z" fill="${J.top}" stroke="${J.top}" stroke-width="3" stroke-linejoin="round"/>`).join('');
 if (job === 'pilot') g += `<path d="M-35.5,-45 l8,3 M-34.6,-41 l7,2.6 M35.5,-45 l-8,3 M34.6,-41 l-7,2.6" stroke="#F2C94C" stroke-width="2" stroke-linecap="round"/>`;
 if (!o.arms) {
 if (job === 'sec') g += `<rect x="29" y="-40" width="4.4" height="20" rx="2" fill="#33363E"/><circle cx="31.2" cy="-13" r="8" fill="none" stroke="#33363E" stroke-width="3.4"/>`;
@@ -6012,7 +6028,7 @@ const _qWho = qWho;
 qWho = function (k, x, y, s, o = {}) {
 const a = o.arms;
 switch (k) {
-case 'nyam': return _qWho('farm', x, y, s, o) + hanbokGom(x + 70 * s / 0.5, y + 4, { c: 'yel', s: s * 0.72, T, arms: a || 'up' });
+case 'nyam': return _qWho('farm', x, y, s, o) + nyamGom(x + 70 * s / 0.5, y + 4, s, a === 'up' || !a ? 'up' : 'down');
 case 'painter': return hanbokGom(x, y, { c: 'white', s, T, arms: a || 'point' });
 case 'dal': { const ji = maJi(), nm = DAL_J[ji] ? DAL_J[ji][0] : '';
 return hanbokGom(x - 34 * s / 0.5, y, { c: 'blue', s, T, arms: a || 'down' }) + hanbokGom(x + 30 * s / 0.5, y + 4, { c: 'yel', s: s * 0.72, T, arms: 'hold' })
@@ -6587,12 +6603,17 @@ Q_ORDER.splice(0, Q_ORDER.length, ...Q_FIRST, ...Q_NEXT);
 let MK_HIDE = {};
 const MK_HIDE_KEY = () => Object.keys(MK_HIDE).filter(k => MK_HIDE[k]).sort().join('') + '|';
 const QP_YEAR_TTI = 'o';
+const famHat = (x, y, s, art) => `<g transform="translate(${(+x).toFixed(1)},${(+y).toFixed(1)}) scale(${s})">${art}</g>`;
+const nongDadGom = (x, y, s, a) => hanbokGom(x, y, { c: 'white', s, T, ears: false, arms: a || 'down' }) + famHat(x, y, s, MA_SAKKAT);
+const nongMomGom = (x, y, s, a) => chimaGom(x, y, { k: 3, s, T, ears: false, arms: a || 'down' }) + famHat(x, y, s, MA_SUGEON);
+const NYAM_S = 0.76;
+const nyamGom = (x, y, s, a) => TK_STP + dollBear(x, y, { s: s * NYAM_S, stripe: 'pink', arms: a || 'up' });
 function qWho(k, x, y, s, o = {}) {
 const T0 = T, a = o.arms;
 switch (k) {
 case 'shop': return hanbokGom(x, y, { c: 'red', s, T: T0, arms: a || 'down' });
 case 'seowon': return hanbokGom(x, y, { c: 'blue', s, T: T0, arms: a || 'down' });
-case 'farm': return hanbokGom(x - 26 * s / 0.5, y, { c: 'ok', s, T: T0, arms: a || 'down' }) + chimaGom(x + 26 * s / 0.5, y + 2, { k: 1, s: s * 0.95, T: T0, arms: a || 'down' });
+case 'farm': return nongDadGom(x - 26 * s / 0.5, y, s, a) + nongMomGom(x + 26 * s / 0.5, y + 2, s * 0.95, a);
 case 'tokki': return ttiGom(x, y, 'myo', { s, T: T0, flip: true, arms: a || 'down' });
 case 'seonbi': return gatGom(x, y, { c: 'blue', s, T: T0, arms: a || 'down' });
 case 'nol': return hanbokGom(x, y, { c: 'yel', s, T: T0, arms: a || 'down' });
@@ -17307,7 +17328,7 @@ const KID_SLIP = { jang: { jeo: '#FBFBF8', pants: '#5E8E4E', baeja: '#E2783C', g
 const JM_TTI = { ja: '쥐띠 곰', chuk: '소띠 곰', in: '범띠 곰', myo: '옥토끼 곰', jin: '용띠 곰', sa: '뱀띠 곰', o: '말띠 곰', mi: '양띠 곰', sin: '원숭이띠 곰', yu: '닭띠 곰', sul: '개띠 곰', hae: '돼지띠 곰' };
 const JM_GAK = [['jang', '장구 곰'], ['gaya', '가야금 곰'], ['dae', '대금 곰'], ['hae', '해금 곰'], ['buk', '북 곰'], ['kkw', '꽹과리 곰']];
 const JUMIN = [
-{ k: 'nyam', n: '냠냠곰', d: (x, y, s, a) => TK_STP + dollBear(x, y, { s: s * 1.05, stripe: 'pink', arms: a || 'up' }) },
+{ k: 'nyam', n: '냠냠곰', d: (x, y, s, a) => nyamGom(x, y, s, a) },
 { k: 'jangnan', n: '장난곰', d: (x, y, s, a) => kid240(x, y, s * 1.1, { ...KID_SLIP.jang, arms: a || 'up', T }) },
 { k: 'kkureogi', n: '꾸러기곰', d: (x, y, s, a) => kid240(x, y, s * 1.1, { ...KID_SLIP.kku, arms: a || 'up', T }) },
 { k: 'tamheom', n: '탐험곰', d: (x, y, s) => tamheomGom(x, y, s) },
@@ -17320,8 +17341,8 @@ const JUMIN = [
 { k: 'santa', n: '산타 곰', d: (x, y, s, a) => xmSanta(x, y, { s, arms: a || 'down' }) },
 { k: 'ijangDad', n: '이장 아빠곰', d: (x, y, s, a) => gatGom(x, y, { c: 'blue', s, T, arms: a || 'down' }) },
 { k: 'ijangMom', n: '이장 엄마곰', d: (x, y, s, a) => chimaGom(x, y, { k: 2, s: s * 0.92, T, arms: a || 'down' }) },
-{ k: 'nongDad', n: '농사 아빠곰', d: (x, y, s, a) => hanbokGom(x, y, { c: 'ok', s, T, arms: a || 'down' }) },
-{ k: 'nongMom', n: '농사 엄마곰', d: (x, y, s, a) => chimaGom(x, y, { k: 0, s: s * 0.92, T, arms: a || 'down' }) },
+{ k: 'nongDad', n: '농사 아빠곰', d: (x, y, s, a) => nongDadGom(x, y, s, a) },
+{ k: 'nongMom', n: '농사 엄마곰', d: (x, y, s, a) => nongMomGom(x, y, s * 0.92, a) },
 { k: 'mok', n: '목수곰', d: (x, y, s) => mokGom(x, y, s * 1.1, true) },
 { k: 'gyeonseup', n: '견습 곰', d: (x, y, s) => mokGom(x, y, s * 1.1, false) },
 { k: 'smith', n: '대장장이 곰', d: (x, y, s) => janginArt('smith', x, y, s) },
