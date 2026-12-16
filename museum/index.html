@@ -127,9 +127,9 @@ function drawGate() {
 const stone = '#EDE6D6', stoneD = '#D8CFBB';
 const seams = (x0, x1, y0, y1) => { let s = ''; for (let y = y0 + 24; y < y1; y += 24) s += `<path d="M${x0} ${y}H${x1}" stroke="${stoneD}" stroke-width="1.5" opacity=".7"/>`; for (let x = x0 + 46; x < x1; x += 46) s += `<path d="M${x} ${y0}V${y1}" stroke="${stoneD}" stroke-width="1.2" opacity=".45"/>`; return s; };
 const reeds = (x, y, n) => Array.from({ length: n }, (_, i) => `<path d="M${x + i * 9} ${y} q${-6 + (i % 3) * 5} -26 ${-10 + (i % 4) * 7} -${44 + (i % 3) * 10}" fill="none" stroke="${['#6FA657', '#86B866', '#5C9450'][i % 3]}" stroke-width="4" stroke-linecap="round"/>`).join('');
-const door = (a, x, w, name, fill) => `<g data-a="${a}" class="btn" id="door_${a}"><rect x="${x - w / 2 - 12}" y="300" width="${w + 24}" height="162" fill="#fff" opacity="0"/>
+const door = (a, x, w, name, fill, sx = 0) => `<g data-a="${a}" class="btn" id="door_${a}"><rect x="${x - w / 2 - 12}" y="300" width="${w + 24}" height="162" fill="#fff" opacity="0"/>
       <rect x="${x - 34}" y="372" width="68" height="78" rx="4" fill="#7A5A3A" stroke="${INK}" stroke-width="4"/><path d="M${x} 372V450" stroke="${INK}" stroke-width="3"/><circle cx="${x - 8}" cy="414" r="3.5" fill="#E8C66A"/><circle cx="${x + 8}" cy="414" r="3.5" fill="#E8C66A"/>
-      <g class="pulse"><rect x="${x - w / 2}" y="312" width="${w}" height="50" rx="25" fill="${fill}" stroke="${INK}" stroke-width="4"/>${tx(x, 347, name, 28, { f: CREAM })}</g></g>`;
+      <g class="pulse"><rect x="${x + sx - w / 2}" y="312" width="${w}" height="50" rx="25" fill="${fill}" stroke="${INK}" stroke-width="4"/>${tx(x + sx, 347, name, 28, { f: CREAM })}</g></g>`;
 return `<defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD3EE"/><stop offset="1" stop-color="#E4F3F1"/></linearGradient><linearGradient id="wat1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D6DE"/><stop offset="1" stop-color="#CBE7E4"/></linearGradient><clipPath id="gap1"><rect x="150" y="296" width="430" height="154"/></clipPath></defs>
     <rect y="-200" width="1280" height="920" fill="url(#sky1)"/>
     <g class="drift">${use('cloud', 190, 130, 1.1)}${use('cloud', 1010, 70, 0.6)}</g><g class="drift2">${use('cloud', 1050, 216, 0.8)}${use('cloud', 470, 40, 0.55)}</g>
@@ -147,7 +147,7 @@ return `<defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset
     <rect x="730" y="300" width="550" height="150" fill="${stone}"/>${seams(730, 1280, 300, 450)}
     <rect x="1150" y="356" width="34" height="34" fill="#6F8A99"/><rect x="960" y="400" width="62" height="36" fill="#6F8A99"/><rect x="1180" y="300" width="100" height="26" fill="#F6F1E6"/>
     <rect x="0" y="446" width="1280" height="16" fill="${stoneD}"/><rect x="0" y="460" width="1280" height="10" fill="#C6BCA6"/>
-    ${door('enter2', 76, 136, '유물관', GREEN)}${door('enter', 830, 176, '유네스코관', ORANGE)}
+    ${door('enter2', 76, 136, '유물관', GREEN, 14)}${door('enter', 830, 176, '유네스코관', ORANGE)}
     ${use('treeL', 214, 472, 0.46)}${use('treeL', 520, 474, 0.4)}${use('tree', 960, 472, 0.4)}${use('pine', 1236, 470, 0.6)}
     <path d="M0 470 H1280 V566 H0Z" fill="url(#wat1)"/><path d="M0 470H1280" stroke="#8FB9BE" stroke-width="5"/>
     ${[[120, 500], [420, 520], [700, 496], [300, 546], [860, 540]].map(([x, y], i) => `<path class="rip" style="animation-delay:${-i * 0.7}s" d="M${x} ${y} q16 -6 32 0 q16 6 32 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/>`).join('')}
@@ -196,7 +196,8 @@ return `<rect data-a="close" x="0" y="-200" width="1280" height="1120" fill="#3A
     ${stars(640, 480, n, 20, 52)}
     ${tx(640, 518, n === 3 ? '별을 다 모았어요' : !c.frame ? (n === 0 ? '문제 셋을 맞히면 카드를 얻어요' : n === 1 ? '새 문제를 풀면 별 둘' : '한 번 더 풀면 별 셋') : n === 0 ? '놀이를 하면 카드를 얻어요' : n === 1 ? '퀴즈를 맞히면 별 둘' : '어려운 놀이를 하면 별 셋', 20, { f: '#A08A66' })}
     ${!c.frame ? btn('solve', x0 + 68, 536, 220, 74, n >= 3 ? '다시 풀기' : n ? '새 문제 풀기' : '문제 풀기', ORANGE, n && n < 3 ? 30 : 34) : `${btn('play', x0 + 40, 536, 132, 74, n >= 2 ? '어려운 놀이' : '놀이', ORANGE, n >= 2 ? 23 : 34)}
-    ${n ? btn('quiz', x0 + 184, 536, 132, 74, '퀴즈', GREEN) : `<g opacity=".4">${btn('none', x0 + 184, 536, 132, 74, '퀴즈', GREEN)}</g>`}`}</g>`;
+    ${n ? btn('quiz', x0 + 184, 536, 132, 74, '퀴즈', GREEN) : `<g opacity=".4">${btn('none', x0 + 184, 536, 132, 74, '퀴즈', GREEN)}</g>`}`}
+    <g data-a="close" class="btn"><circle cx="${x0 + 346}" cy="72" r="30" fill="#fff" opacity="0"/><circle cx="${x0 + 346}" cy="72" r="24" fill="${CREAM}" stroke="${INK}" stroke-width="4"/><path d="M${x0 + 337} 63l18 18M${x0 + 355} 63l-18 18" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g></g>`;
 }
 function drawCredit() {
 const L = ['유산 이름 · 등재 연도 : 국가유산청 · e-나라지표', '유산 설명 : 국가유산청 국가유산포털 · 한국민족문화대백과사전 ·', '국가기록원 · 외교부 · 수원시 · 경기문화재단 · 정책브리핑 · 한국문화원', '유물 설명 : 한국민족문화대백과사전 · 국가유산청 · 국립국악원 ·', '국립중앙박물관 · 국립고궁박물관 · 국립경주박물관 · 한국천문연구원', '그림 · 글 · 소리 : 직접 만들었어요(사진 · 도면을 따라 그리지 않음)', '글꼴 : 주아 · SIL Open Font License'];
@@ -364,11 +365,11 @@ const sign = (t, y = 14) => `<path d="M470 ${y}h340l14 26l-14 26h-340l-14 -26Z" 
 function drawTQ() {
 const q = TQ.list[TQ.i], n = q.opts.length, X = n === 2 ? [575, 845] : [440, 710, 980], exam = TQ.mode === 'exam', rev = TQ.lock, good = rev && TQ.pick === q.ans;
 if (!q.kids) q.kids = shuffle([0, 1, 2, 3]).slice(0, n);
-const mark = (x, ok) => `<circle cx="${x + 112}" cy="276" r="21" fill="${ok ? '#2E9E50' : '#E23B3B'}" stroke="#fff" stroke-width="3"/>${ok ? `<path d="M${x + 101} 276 l8 9 l14 -17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${x + 104} 268 l16 16M${x + 120} 268 l-16 16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`}`;
+const mark = (x, ok) => `<circle cx="${x + 112}" cy="290" r="21" fill="${ok ? '#2E9E50' : '#E23B3B'}" stroke="#fff" stroke-width="3"/>${ok ? `<path d="M${x + 101} 290 l8 9 l14 -17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${x + 104} 282 l16 16M${x + 120} 282 l-16 16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`}`;
 const opt = (t, i) => { const x = X[i], k = q.kids[i], ok = rev && t === q.ans, no = TQ.pick === t && t !== q.ans;
 return `<g data-a="t:${i}" class="btn"><rect x="${x - 128}" y="286" width="256" height="300" fill="#fff" opacity="0"/><ellipse cx="${x}" cy="568" rx="98" ry="19" fill="#C9A15A" stroke="#8A6522" stroke-width="2" stroke-dasharray="6 5"/>
       <g${ok ? ' class="hop" style="animation-duration:.7s"' : ''}>${use('k' + k + 'u', x, 566, 0.92)}</g>
-      <g${TQ.bad === t ? ' class="shake"' : ''} opacity="${rev && !ok && !no ? 0.5 : 1}"><rect x="${x - 124}" y="277" width="248" height="112" rx="18" fill="#16264F" opacity=".22"/><rect x="${x - 124}" y="270" width="248" height="112" rx="18" fill="${ok ? '#C9F2D2' : no ? '#FFD6D2' : '#fff'}" stroke="${ok ? '#2E9E50' : no ? '#E23B3B' : '#3F6FB8'}" stroke-width="7"/>${q.pics ? pic(t, x, 326, 0.98) : fitText(t, x, 326, 214, 40, { f: '#2A1A10' })}${ok || no ? mark(x, ok) : ''}</g></g>
+      <g${TQ.bad === t ? ' class="shake"' : ''} opacity="${rev && !ok && !no ? 0.5 : 1}"><rect x="${x - 124}" y="291" width="248" height="112" rx="18" fill="#16264F" opacity=".22"/><rect x="${x - 124}" y="284" width="248" height="112" rx="18" fill="${ok ? '#C9F2D2' : no ? '#FFD6D2' : '#fff'}" stroke="${ok ? '#2E9E50' : no ? '#E23B3B' : '#3F6FB8'}" stroke-width="7"/>${q.pics ? pic(t, x, 340, 0.98) : fitText(t, x, 340, 214, 40, { f: '#2A1A10' })}${ok || no ? mark(x, ok) : ''}</g></g>
       <rect x="${x - 60}" y="576" width="120" height="28" rx="14" fill="#5A3A26"/>${tx(x, 597, KIDS[k], 18, { f: '#FFF3D6' })}`; };
 const c0 = cardOf(q.id), say = !rev ? (exam ? [`${TQ.i + 1}번 문제!`, '잘 읽고 골라요'] : TQ.i ? [`${TQ.i + 1}번 문제!`, '거의 다 왔어요'] : starOf(q.id) && !c0.frame ? ['새 문제예요!', '다 맞히면 별 하나'] : starOf(q.id) ? ['다 맞히면', '별 둘!'] : ['문제 셋을 맞히면', '카드를 얻어요!']) : good ? ['맞았어요!', '참 잘했어요'] : ['아쉬워요!', '정답을 봐요'];
 return `${stageBg()}${sign(exam ? `${HALLS[TQ.hall].name} 과거 시험` : cardOf(q.id).name)}

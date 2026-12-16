@@ -1,4 +1,4 @@
-const C='air-r3-bd4664df614a', A='air-assets';
+const C='air-r3-598e4044b044', A='air-assets';
 const FILES=['./','index.html','manifest.webmanifest','icon-dd672fa1-180.png','icon-dd672fa1-192.png','icon-dd672fa1-512.png'];
 const ASSETS=[];
 let filling=null;

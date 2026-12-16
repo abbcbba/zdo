@@ -81,6 +81,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pi .a { font-size: 23px; font-weight: 700; }
 .pi .b { font-size: 15px; color: #8F9AB5; margin-top: 6px; }
 .pi .c { position: absolute; right: 16px; top: 16px; font-size: 14px; color: #9BC0FF; }
+#pickList.jari .pi { height: 128px; } #pickList.jari .pi .b { font-size: 20px; line-height: 1.25; color: #B5C0D8; }
 
 
 #back { left: 26px; top: 38px; font-size: 19px; color: #8F9AB5; padding: 4px 8px; }
@@ -452,7 +453,7 @@ ac();
 const m = MENU[i].m;
 if (m === 'word') return start({ mode: 'word' });
 if (m === 'sent') return start({ mode: 'sent' });
-if (m === 'jari') PK = { title: '자리 연습 — 단계 고르기', items: JARI.map((j, k) => ({ a: (k + 1) + '단계 ' + j.name, b: j.keys.split('').join(' '), c: S.best['jari' + k] ? `최고 ${S.best['jari' + k].cpm}타` : '', go: () => start({ mode: 'jari', step: k }) })) };
+if (m === 'jari') PK = { title: '자리 연습 — 단계 고르기', cls: 'jari', items: JARI.map((j, k) => ({ a: (k + 1) + '단계 ' + j.name, b: j.keys.split('').join(' '), c: S.best['jari' + k] ? `최고 ${S.best['jari' + k].cpm}타` : '', go: () => start({ mode: 'jari', step: k }) })) };
 else PK = { title: '긴 글 연습 — 시 고르기', items: POEMS.map(p => { const n = p.pages.length, pg = S.page[p.id] || 0; return { a: p.title, b: p.by + (n > 1 ? ` · ${n}쪽` + (pg ? ` · ${pg + 1}쪽부터` : '') : ''), c: S.best['poem' + p.id] ? `최고 ${S.best['poem' + p.id].cpm}타` : '', go: () => start({ mode: 'poem', poem: p.id }) }; }) };
 PK.sel = 0; drawPick(); show('pick');
 }
@@ -472,6 +473,7 @@ drawPick(); show('pick');
 }
 function drawPick() {
 $('pickTitle').innerHTML = PK.title;
+$('pickList').classList.toggle('jari', PK.cls === 'jari');
 $('pickList').innerHTML = PK.items.map((it, i) => `<button class="pi${i === PK.sel ? ' sel' : ''}${it.full ? ' full' : ''}" onclick="PK.items[${i}].go()"><div class="n">${i + 1}</div><div class="a">${esc(it.a)}</div><div class="b">${esc(it.b)}</div><div class="c">${it.c}</div></button>`).join('');
 }
 const FINGER = { KeyQ: 'Lp', KeyA: 'Lp', KeyZ: 'Lp', ShiftLeft: 'Lp', KeyW: 'Lr', KeyS: 'Lr', KeyX: 'Lr', KeyE: 'Lm', KeyD: 'Lm', KeyC: 'Lm',

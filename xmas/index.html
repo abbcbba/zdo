@@ -126,7 +126,8 @@ if (state === 'open') return `<circle cx="${x}" cy="${y - h / 2}" r="${h * 0.8}"
 return `<path d="${shape}" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="${shape}" fill="${c}" ${st(2.5)}/>` + T(x, y - h / 2 + w * 0.26, n, w * 0.72, { c: '#fff', sw: 4, sc: INK }); }
 function house(x, y, w, h, c, o = {}) { const rh = o.rh || h * 0.62, L = x - w / 2, R = x + w / 2, top = y - h;
 let g = `<rect x="${L}" y="${top}" width="${w}" height="${h}" fill="${c}" ${st()}/>`;
-if (o.chim) g += `<rect x="${x + w * 0.2}" y="${top - rh * 0.9}" width="${w * 0.2}" height="${rh * 0.7}" fill="${o.chimC || RED}" ${st()}/><path d="M${x + w * 0.17} ${top - rh * 0.9}h${w * 0.26}" stroke="${SNOW}" stroke-width="9" stroke-linecap="round"/>`;
+if (o.chim) { const cw = o.chimW || w * 0.2, cx = o.chimX || x + w * 0.2;
+g += `<rect x="${cx}" y="${top - rh * 0.9}" width="${cw}" height="${o.chimH || rh * 0.7}" fill="${o.chimC || RED}" ${st()}/><path d="M${cx - w * 0.03} ${top - rh * 0.9}h${cw + w * 0.06}" stroke="${SNOW}" stroke-width="9" stroke-linecap="round"/>`; }
 g += `<path d="M${L - 12} ${top + 2}L${x} ${top - rh}L${R + 12} ${top + 2}Z" fill="${o.roof || WOOD2}" ${st()}/>`;
 g += `<path d="M${L - 12} ${top + 2}L${x} ${top - rh}L${R + 12} ${top + 2}q-${w * 0.14} 9 -${w * 0.27} -1q-${w * 0.12} 12 -${w * 0.27} 0q-${w * 0.13} 11 -${w * 0.3} 0q-${w * 0.1} 9 -${w * 0.2 + 4} 1Z" fill="${SNOW}" ${st()} transform="translate(0 -5)"/>`;
 if (o.win) o.win.forEach(([dx, dy]) => g += `<rect x="${x + dx - 13}" y="${y + dy - 15}" width="26" height="30" rx="5" fill="#FFE9A8" ${st(2.5)}/><path d="M${x + dx} ${y + dy - 15}v30M${x + dx - 13} ${y + dy}h26" stroke="${INK}" stroke-width="2"/>`);
@@ -929,7 +930,7 @@ SCR.intro = {
 world: () => { const b = P.b, deco = introDeco();
 if (b === 0) return cray(introBg() + deco.map(d => d[1]).join('')) + `<g class="a-inL"><g transform="translate(330 640)">${introRide(1)}</g></g>`;
 if (b === 1) return cray(`<rect width="1280" height="720" fill="url(#sky)"/>` + snowDots(60, 1280, 520, 13) + `<path d="M0 560Q320 520 640 540T1280 530V720H0Z" fill="${SNOW}"/>`) + `<g class="a-bob"><g transform="translate(470 610)">${introRide(1.9)}</g></g>`;
-if (b === 2) return cray(introBg()) + deco.map(([x, d]) => `<g class="a-out" style="animation-delay:${((1500 - x) / 1700 * 6.5 + 0.3).toFixed(2)}s">${d}</g>`).join('') + `<rect width="1280" height="720" fill="#3E3A5E" opacity=".42"/><g class="a-cross">${boar(1500, 640, 0.9, { flip: 1, sil: '#4A4460' })}<path d="M1580 520q40 -60 100 -30q30 60 -10 110q-60 20 -90 -80Z" fill="#4A4460"/></g>`;
+if (b === 2) return cray(introBg()) + deco.map(([x, d]) => `<g class="a-out" style="animation-delay:${((1500 - x) / 1700 * 6.5 + 0.3).toFixed(2)}s">${d}</g>`).join('') + `<rect x="-640" y="-700" width="2560" height="2120" fill="#3E3A5E" opacity=".42"/><g class="a-cross">${boar(1500, 640, 0.9, { flip: 1, sil: '#4A4460' })}<path d="M1580 520q40 -60 100 -30q30 60 -10 110q-60 20 -90 -80Z" fill="#4A4460"/></g>`;
 return cray(introBg() + `<rect width="1280" height="720" fill="#FFF1D6" opacity=".3"/>` + santaC(520, 650, 0.9) + deerDudu(700, 652, 1.3)) + `<g class="a-in">${T(560, 420, '!', 80, { c: '#E0655E', sw: 10 })}${T(740, 440, '?', 80, { c: '#E0655E', sw: 10 })}</g>`; },
 ui: () => `<g class="a-in">${capBox(STORY.intro[P.b])}</g>` + sndB() + (SV.intro || TEST ? `<g data-a="skip" class="btn"><rect x="1090" y="650" width="166" height="52" rx="26" fill="${CREAM}" ${st(4)}/>${T(1173, 686, '건너뛰기', 26)}</g>` : ''),
 };
@@ -949,17 +950,17 @@ const D = (x, y, o = {}) => { const n = CAL_ORD[k++], open = !!SV[DK()][n], w = 
 return `<g data-a="door:${n}" class="btn door">${door(x, y, n, open ? 'open' : 'lock', Object.assign({ art: STAGES[n] && STAGES[n].sym }, o))}${n === nx ? `<g class="hint">${twk(x + w / 2 + 6, y - h - 2, 12)}${twk(x - w / 2 - 8, y - h / 2, 8)}${twk(x + w / 2 + 10, y - 8, 7)}</g>` : ''}</g>`; };
 let g = `<rect width="1280" height="720" fill="url(#sky)"/>` + snowDots(70, 1280, 420, 5) + moon(1120, 92);
 g += `<path d="M0 330Q200 250 420 310T860 290T1280 320V720H0Z" fill="${SNOW2}"/>` + [60, 425, 895, 1220].map((x, i) => pine(x, 318 - (i % 2) * 14, 0.8)).join('');
-g += house(215, 345, 110, 80, LAV, { roof: '#9C97C4', win: [[-26, -44]] }) + D(240, 345, { w: 26, h: 36, c: '#A9A4D0' }) + D(215, 262, { w: 20, h: 22, c: '#C9C4E6' });
-g += house(345, 335, 100, 90, BUTTER, { roof: '#D8B978', chim: 1, lights: 1 }) + D(345, 335, { w: 26, h: 36 }) + D(345, 275, { w: 22, h: 26, c: '#E9C98A' });
+g += house(215, 345, 110, 80, LAV, { roof: '#9C97C4', rh: 80, win: [[-26, -44]] }) + D(240, 345, { w: 26, h: 36, c: '#A9A4D0' }) + D(215, 262, { w: 28, h: 36, c: '#C9C4E6' });
+g += house(345, 335, 100, 90, BUTTER, { roof: '#D8B978', chim: 1, lights: 1 }) + D(345, 335, { w: 26, h: 36 }) + D(345, 275, { w: 28, h: 36, c: '#E9C98A' });
 g += `<rect x="600" y="150" width="84" height="190" fill="${PEACH}" ${st()}/><path d="M588 152L642 84L696 152Z" fill="#C98F7A" ${st()}/><path d="M612 128L642 88L672 128q-15 8 -30 0q-15 8 -30 0Z" fill="${SNOW}" ${st(2.5)}/><circle cx="642" cy="188" r="24" fill="${CREAM}" ${st()}/><path d="M642 188v-14M642 188l9 6" ${st(3)}/>` + D(642, 266, { w: 24, h: 28, c: '#C98F7A' });
 g += house(500, 340, 96, 76, MINT, { roof: '#7FAE93', win: [[-24, -40]] }) + D(520, 340, { w: 26, h: 36, c: '#8DBE9F' });
-g += house(800, 340, 110, 84, PINK, { roof: '#C98B86', chim: 1, chimC: '#C98B86', lights: 1 }) + D(778, 340, { w: 26, h: 36, c: '#D99A94' }) + D(824, 282, { w: 22, h: 26, c: '#F7D9D5' });
+g += house(800, 340, 110, 84, PINK, { roof: '#C98B86', chim: 1, chimC: '#C98B86', lights: 1 }) + D(778, 340, { w: 26, h: 36, c: '#D99A94' }) + D(824, 290, { w: 28, h: 36, c: '#F7D9D5' });
 g += house(985, 345, 96, 74, SKYB, { roof: '#86A6C9', win: [[-24, -38]] }) + D(1009, 345, { w: 26, h: 36, c: '#9DB9D8' });
 g += house(1120, 350, 104, 80, BUTTER, { roof: '#D8B978', win: [[-26, -42]] }) + D(1142, 350, { w: 26, h: 36 });
 g += `<path d="M0 470Q300 400 640 440T1280 430V720H0Z" fill="${SNOW}"/>`;
-g += house(120, 500, 150, 110, PINK, { roof: '#C98B86', chim: 1, win: [[-40, -60]], lights: 1 }) + D(150, 500, { w: 34, h: 50, c: '#D99A94' }) + D(157, 368, { w: 22, h: 24, c: '#F7D9D5', round: false });
+g += house(120, 500, 150, 110, PINK, { roof: '#C98B86', chim: 1, chimW: 44, chimH: 52, win: [[-40, -60]], lights: 1 }) + D(150, 500, { w: 34, h: 50, c: '#D99A94' }) + D(172, 379, { w: 28, h: 36, c: '#F7D9D5', round: false });
 g += house(390, 505, 140, 100, SKYB, { roof: '#86A6C9', win: [[38, -56]] }) + D(360, 505, { w: 34, h: 50, c: '#9DB9D8' });
-g += house(930, 500, 150, 106, MINT, { roof: '#7FAE93', chim: 1, chimC: '#C98F7A', win: [[-42, -58]], lights: 1 }) + D(960, 500, { w: 34, h: 50, c: '#8DBE9F' }) + D(967, 372, { w: 22, h: 24, c: '#E3B49E', round: false });
+g += house(930, 500, 150, 106, MINT, { roof: '#7FAE93', chim: 1, chimC: '#C98F7A', chimX: 952, chimW: 44, chimH: 52, win: [[-42, -58]], lights: 1 }) + D(960, 500, { w: 34, h: 50, c: '#8DBE9F' }) + D(974, 385, { w: 28, h: 36, c: '#E3B49E', round: false });
 g += house(1170, 510, 136, 100, LAV, { roof: '#9C97C4', win: [[36, -56]] }) + D(1142, 510, { w: 34, h: 50, c: '#A9A4D0' });
 g += `<g transform="translate(650 560) scale(2.5)">${pine(0, 0, 1, 1)}</g>`;
 const dn = doneN(); TREE_ORN.slice(0, dn).forEach(([x, y], i) => { g += i === 23 ? `<g transform="translate(${x} ${y}) scale(3)">${sym(0, 0, 0)}</g>` : i % 3 === 0 ? bulb(x, y, 5, [GLOW, '#FFC6B8', '#CDEBD6'][i % 9 / 3 | 0]) : `<circle cx="${x}" cy="${y}" r="8" fill="${[RED, SKYB, '#F2A65A', MINT, LAV][i % 5]}" ${st(2)}/>`; });

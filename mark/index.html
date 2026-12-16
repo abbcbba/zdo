@@ -18592,7 +18592,8 @@ function nwVillage() {
 const s = nwSync(), [x, y] = NW_XY();
 if (NW_RUN && T - NW_RUN.t0 > 6) NW_RUN = null;
 if (!NW_RUN && POP && (!s.came || s.auto != null)) return nwFolded(x, y, NW_K);
-if (!NW_RUN && !s.came) { NW_RUN = { t0: T }; SND.twinkle(); }
+const quiet = !Object.keys(BUBS).length && !(P.introI != null && P.introI < MK_INTRO.length);
+if (!NW_RUN && !s.came) { if (!quiet) return ''; NW_RUN = { t0: T }; SND.twinkle(); }
 else if (!NW_RUN && s.auto != null && S === 'village') { NW_RUN = { t0: T, open: clamp(s.auto, 0, s.L.length - 1) }; SND.twinkle(); }
 if (NW_RUN) return nwRunDraw(x, y, s);
 hit(x - 42, y - 36, 84, 92, () => { SND.pop(); go('news'); }, 'news');

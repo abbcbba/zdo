@@ -1,4 +1,4 @@
-const C='typing-r3-9aeb15ad689a', A='typing-assets';
+const C='typing-r3-0017e0ceaae3', A='typing-assets';
 const FILES=['./','index.html','manifest.webmanifest','icon-3c2265cc-180.png','icon-3c2265cc-192.png','icon-3c2265cc-512.png'];
 const ASSETS=[];
 let filling=null;
@@ -22,8 +22,9 @@ self.addEventListener('fetch',e=>{
   }
   e.respondWith(caches.open(C).then(async c=>{
     const hit=await c.match(e.request,{ignoreSearch:true});
-    const net=fetch(e.request).then(r=>{if(r.ok) c.put(e.request,r.clone());return r;}).catch(()=>hit);
-    if(e.request.mode==='navigate') return net.then(r=>r||hit);   // 게임 화면: 인터넷 되면 항상 새 버전, 안 되면 저장본
+    const nav=e.request.mode==='navigate';   // 417 게임 화면 = 아이패드가 들고 있는 옛 파일(약 10분) 대신 늘 사이트에 물어봄(바뀐 게 없으면 짧은 답만)
+    const net=fetch(nav?e.request.url:e.request,nav?{cache:'no-cache'}:undefined).then(r=>{if(r.ok) c.put(e.request,r.clone());return r;}).catch(()=>hit);
+    if(nav) return net.then(r=>r||hit);   // 게임 화면: 인터넷 되면 항상 새 버전, 안 되면 저장본
     return hit||net;
   }));
 });
