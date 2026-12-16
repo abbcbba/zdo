@@ -960,7 +960,7 @@ g += house(1120, 350, 104, 80, BUTTER, { roof: '#D8B978', win: [[-26, -42]] }) +
 g += `<path d="M0 470Q300 400 640 440T1280 430V720H0Z" fill="${SNOW}"/>`;
 g += house(120, 500, 150, 110, PINK, { roof: '#C98B86', chim: 1, chimW: 44, chimH: 52, win: [[-40, -60]], lights: 1 }) + D(150, 500, { w: 34, h: 50, c: '#D99A94' }) + D(172, 379, { w: 28, h: 36, c: '#F7D9D5', round: false });
 g += house(390, 505, 140, 100, SKYB, { roof: '#86A6C9', win: [[38, -56]] }) + D(360, 505, { w: 34, h: 50, c: '#9DB9D8' });
-g += house(930, 500, 150, 106, MINT, { roof: '#7FAE93', chim: 1, chimC: '#C98F7A', chimX: 952, chimW: 44, chimH: 52, win: [[-42, -58]], lights: 1 }) + D(960, 500, { w: 34, h: 50, c: '#8DBE9F' }) + D(974, 385, { w: 28, h: 36, c: '#E3B49E', round: false });
+g += house(930, 500, 150, 106, MINT, { roof: '#7FAE93', chim: 1, chimC: '#C98F7A', chimX: 864, chimW: 44, chimH: 52, win: [[-42, -58]], lights: 1 }) + D(960, 500, { w: 34, h: 50, c: '#8DBE9F' }) + D(886, 385, { w: 28, h: 36, c: '#E3B49E', round: false });
 g += house(1170, 510, 136, 100, LAV, { roof: '#9C97C4', win: [[36, -56]] }) + D(1142, 510, { w: 34, h: 50, c: '#A9A4D0' });
 g += `<g transform="translate(650 560) scale(2.5)">${pine(0, 0, 1, 1)}</g>`;
 const dn = doneN(); TREE_ORN.slice(0, dn).forEach(([x, y], i) => { g += i === 23 ? `<g transform="translate(${x} ${y}) scale(3)">${sym(0, 0, 0)}</g>` : i % 3 === 0 ? bulb(x, y, 5, [GLOW, '#FFC6B8', '#CDEBD6'][i % 9 / 3 | 0]) : `<circle cx="${x}" cy="${y}" r="8" fill="${[RED, SKYB, '#F2A65A', MINT, LAV][i % 5]}" ${st(2)}/>`; });

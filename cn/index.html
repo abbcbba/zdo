@@ -180,10 +180,10 @@ function drawPop() { bandSet(); $('pop').innerHTML = !POP ? '' : POP.t === 'snd'
 const dim = () => `<rect width="1280" height="720" fill="#3A2A1A" opacity=".5"/>`;
 function drawTitle() {
 return `${street()}
-    ${use('jang', 188, 700, 0.98)}${use('kkuu', 316, 708, 1.02)}<g class="bob">${use('tam', 880, 706, 2, true)}</g>${use('yeo', 424, 706, 1.2)}
+    ${use('jang', 188, 700, 0.98)}${use('kkuu', 316, 708, 1.02)}<g class="bob">${use('tam', 910, 706, 2, true)}</g>${use('yeo', 424, 706, 1.2)}
     <rect x="330" y="20" width="620" height="104" rx="26" fill="${CREAM}" stroke="${INK}" stroke-width="6"/>${tx(640, 92, '곰곰 상하이 견학', 62)}
     ${SV.all ? `<rect x="528" y="134" width="224" height="50" rx="25" fill="#FFF3C4" stroke="${INK}" stroke-width="4"/>${star(564, 159, 15, 1)}${tx(654, 170, '견학 대장', 28)}` : ''}
-    <g class="pulse">${(() => { const n = msNow(), lab = !n ? '다시 보기' : SV.intro || Object.keys(SV.st).length ? '미션 ' + msNo(n) + '부터' : '들어가기'; return btn('enter', 530, 626, 220, 64, lab, ORANGE, 32); })()}</g>${TEST ? btn('sndtest', 1070, 592, 180, 50, '소리 시험', CREAM, 24) : ''}${btn('credit', 1070, 650, 180, 50, '자료 출처', CREAM, 24)}
+    <g class="pulse">${(() => { const n = msNow(), lab = !n ? '다시 보기' : SV.intro || Object.keys(SV.st).length ? '미션 ' + msNo(n) + '부터' : '들어가기'; return btn('enter', 522, 626, 208, 64, lab, ORANGE, 32); })()}</g>${TEST ? btn('sndtest', 1070, 592, 180, 50, '소리 시험', CREAM, 24) : ''}${btn('credit', 1070, 650, 180, 50, '자료 출처', CREAM, 24)}
     ${tx(640, 714, '© 2026 zdogame · https://zdogame.com/cn', 14, { f: '#6E675A' })}`;
 }
 const MAP_ROOM = { show: [196, 138, 628, 138, '#F6E7C6'], office: [196, 314, 304, 138, '#F3DDBD'], staff: [520, 314, 304, 138, '#F1E6D0'], meet: [196, 490, 304, 138, '#F1E7D2'], kitchen: [520, 490, 304, 138, '#EFD9B4'] };
