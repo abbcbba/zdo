@@ -3065,7 +3065,7 @@ function mkSlideTo(rel, abs, dir) {
 const el = document.body; el.style.transition = 'transform .6s ease-in, opacity .6s ease-in'; el.style.transform = `translateX(${dir * 100}%)`; el.style.opacity = '.6';
 setTimeout(() => { location.href = /^https?:$/.test(location.protocol) ? rel : abs; }, 620);
 }
-const MK_AIR_TEST = typeof location !== 'undefined' && /[?&]airgo\b/.test(location.search || ''), MK_AIR_OPEN = false || MK_AIR_TEST;
+const MK_AIR_TEST = typeof location !== 'undefined' && /[?&]airgo\b/.test(location.search || ''), MK_AIR_OPEN = true || MK_AIR_TEST;
 let MK_AIR_ASK = -99;
 function mkAirPlane(ph) {
 if (!MK_AIR_OPEN || ph === 'night') return '';

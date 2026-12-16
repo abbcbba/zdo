@@ -1,0 +1,31 @@
+{
+ "name": "곰곰 공항",
+ "short_name": "곰곰 공항",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#27407E",
+ "theme_color": "#27407E",
+ "icons": [
+  {
+   "src": "icon-dd672fa1-180.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-dd672fa1-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-dd672fa1-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
