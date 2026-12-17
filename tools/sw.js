@@ -1,5 +1,5 @@
-const C='tools-r3-11a741fc19da', A='tools-assets';
-const FILES=['./','index.html','manifest.webmanifest','icon-2feaea50-180.png','icon-2feaea50-192.png','icon-2feaea50-512.png'];
+const C='tools-r3-7b1fb19b7691', A='tools-assets';
+const FILES=['./','index.html','manifest.webmanifest','icon-38cfb44d-180.png','icon-38cfb44d-192.png','icon-38cfb44d-512.png'];
 const ASSETS=[];
 let filling=null;
 function fill(){ if(filling) return filling; filling=caches.open(A).then(async c=>{
