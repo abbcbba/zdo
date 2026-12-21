@@ -7118,7 +7118,7 @@ if (p.home) { if (n < 0) return null; const nodes = YR.O.slice(1, n + 1); return
 if (n < 0) {
 let q;
 if (p.r === 'C' && p.i === 0) q = { r: 'M', i: 2 };
-else if (p.r === 'O' && p.i === 1) q = { r: 'O', i: 20 };
+else if (p.r === 'O' && p.i === 1) q = { r: 'O', i: 0 };
 else if (p.i === 0) return null;
 else q = { r: p.r, i: p.i - 1 };
 q = ytNorm(q); return { nodes: [ytNode(q)], to: q };
@@ -7170,7 +7170,7 @@ ytToPick();
 function ytToPick() {
 YT.ph = 'pick'; YT.t0 = T;
 const mine = YT.pcs[YT.turn];
-if (YT.pend.includes('bdo') && !mine.some(p => !p.home && !p.out)) { YT.pend = YT.pend.filter(k => k !== 'bdo'); ytSay('빽도! 판 위에 말이 없어서 그냥 넘어가요'); }
+if (YT.pend.includes('bdo') && !mine.some(p => !p.home && !p.out && ytPath(p, -1))) { const on = mine.some(p => !p.home && !p.out); YT.pend = YT.pend.filter(k => k !== 'bdo'); ytSay(on ? '빽도! 뒤로 갈 말이 없어서 그냥 넘어가요' : '빽도! 판 위에 말이 없어서 그냥 넘어가요'); }
 if (!YT.pend.length) { ytNextTurn(); return; }
 YT.sel = Math.min(YT.sel, YT.pend.length - 1);
 }
@@ -7183,6 +7183,7 @@ const k = YT.pend[ri]; if (k == null) return [];
 const n = YT_RES.find(x => x.k === k).n, mine = YT.pcs[YT.turn], out = [], seen = {};
 mine.forEach((p, idx) => { if (p.out) return;
 const key = p.home ? 'home' : ytNode(p); if (seen[key]) return; seen[key] = 1;
+if (key === 'O0') { const j = mine.findIndex(q => !q.home && !q.out && ytNode(q) === 'O0' && q.i > 0); if (j >= 0) { p = mine[j]; idx = j; } }
 const path = ytPath(p, n); if (!path) return;
 out.push({ ri, who: idx, path, home: !!p.home }); });
 return out;
