@@ -101,11 +101,11 @@ const SONGS = [
 { beat: 0.36, bar: 2, tr: 0, n: "c'1 b.75 a.25 g1.5 f.5 e1 d1 c1.5 g.5 a1.5 a.5 b1.5 b.5 c'1.5 c'.5 c'.5 b.5 a.5 g.5 g.75 f.25 e.5 c'.5 c'.5 b.5 a.5 g.5 g.75 f.25 e.5 e.5 e.5 e.5 e.5 e.25 f.25 g1.5 f.25 e.25 d.5 d.5 d.5 d.25 e.25 f1.5 e.25 d.25 c.5 c'1 a.5 g.75 f.25 e.5 f.5 e1 d1 c2 r4" },
 ].map(o => Object.assign(o, { n: parse(o.n) }));
 let cur = 0, beat = 0, auto = 0, quiet = 0, onSong = null;
-const tick = () => { if (!ac) return; while (next < ac.currentTime + 0.3) { if (step >= SONGS[cur].n.length) { step = 0; beat = 0; if (auto) { cur = (cur + 1) % SONGS.length; if (onSong) onSong(cur); } }
+const tick = () => { if (!ac || ac.state !== 'running') return; if (next < ac.currentTime) next = ac.currentTime + 0.1; while (next < ac.currentTime + 0.3) { if (step >= SONGS[cur].n.length) { step = 0; beat = 0; if (auto) { cur = (cur + 1) % SONGS.length; if (onSong) onSong(cur); } }
 const S = SONGS[cur], [k, n] = S.n[step]; if (on && !quiet && k !== null) { const f = 1046.5 * Math.pow(2, (k + S.tr) / 12); tone(f, next, 1.3, 0.06, 'sine', mus); tone(f * 2, next, 0.5, 0.012, 'sine', mus); tone(f / 2, next, 0.9, 0.018, 'triangle', mus); } if (on && !quiet && Math.abs(beat % S.bar) < 0.01) bell(next); beat += n; next += n * S.beat; step++; } };
 const song = i => { i = ((i % SONGS.length) + SONGS.length) % SONGS.length; if (i === cur) return; cur = i; step = 0; beat = 0; if (ac) next = Math.max(next, ac.currentTime + 0.4); };
 const play = i => { cur = ((i % SONGS.length) + SONGS.length) % SONGS.length; step = 0; beat = 0; quiet = 0; if (ac) next = ac.currentTime + 0.15; };
-const init = () => { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = on ? 1 : 0; out.connect(ac.destination); mus = ac.createGain(); mus.gain.value = 1; mus.connect(out); next = ac.currentTime + 0.2; setInterval(tick, 100); } catch (e) { ac = null; } };
+const init = () => { if (ac) { if (ac.state !== 'running') { const r = ac.resume(); if (r && r.catch) r.catch(() => {}); } return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = on ? 1 : 0; out.connect(ac.destination); mus = ac.createGain(); mus.gain.value = 1; mus.connect(out); next = ac.currentTime + 0.2; setInterval(tick, 100); } catch (e) { ac = null; } };
 return { init, names: Object.keys(FX), song, play, songs: SONGS.length, cur: () => cur, auto: v => { auto = v ? 1 : 0; }, quiet: v => { if (v === undefined) return quiet; quiet = v ? 1 : 0; }, onSong: f => { onSong = f; }, fx: n => { if (ac && on && FX[n]) FX[n](ac.currentTime); }, set: v => { on = !!v; if (out) out.gain.value = on ? 1 : 0; }, on: () => on, ready: () => !!ac };
 })();
 const INK = '#7A655C', SNOW = '#FDFAF4', SNOW2 = '#E6E4F0', GLOW = '#FFD76A', CREAM = '#FFF6E2';
@@ -1205,6 +1205,8 @@ if (S === 'cal' && !P.pop && (!t || t.classList.contains('door'))) { const n = n
 if (t) act(t.getAttribute('data-a'), t); } };
 svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
 svg.addEventListener('wheel', e => { if (!Z.ok()) return; const q = pt(e); Z.at(Z.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), q.x, q.y); e.preventDefault(); }, { passive: false });
+window.addEventListener('touchend', SND.init); window.addEventListener('pointerup', SND.init);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && SND.ready()) SND.init(); });
 window.__game = { peek: c => eval(c) };
 go('title');
 }
