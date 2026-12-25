@@ -1,4 +1,4 @@
-const C='classic-r3-19150a989a02', A='classic-assets';
+const C='classic-r3-ff4f2d2f4ae3', A='classic-assets';
 const FILES=['./','index.html','manifest.webmanifest','icon-ac88cd49-180.png','icon-ac88cd49-192.png','icon-ac88cd49-512.png'];
 const ASSETS=[];
 let filling=null;
