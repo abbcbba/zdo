@@ -10649,7 +10649,7 @@ if (GIM_ASK != null) g += gimAskDraw();
 if (JM_PICK != null) { HITS.length = 0; g += jmPickDraw(); }
 return g;
 }
-const W = 1280, H = 720, THIS_YEAR = 2026;
+const W = 1280, H = 720, THIS_YEAR = new Date().getFullYear();
 let T = 0, S = 'menu', HITS = [], P = {};
 let EX = 0, EXK = null;
 const EX_TALL = 280;
@@ -10776,7 +10776,7 @@ if (s === 'calc') { const y = o.y || THIS_YEAR; P.c = Math.floor(y / 100); P.t =
 }
 const WL = { x: 425, y: 382, r: 180, ir: 118, n: 10 }, WR = { x: 820, y: 382, r: 215, ir: 147, n: 12 };
 const CX = (WL.x + WL.ir + WR.x - WR.ir) / 2;
-const INTRO_LINES = ['60해 전, 1966년부터 돌려 볼게요!', '천간 곰 열과 띠 곰 열둘이 맞물려 돌아요.', '한 해에 한 칸씩 … 거의 다 왔어요!'];
+const INTRO_LINES = [`60해 전, ${THIS_YEAR - 60}년부터 돌려 볼게요!`, '천간 곰 열과 띠 곰 열둘이 맞물려 돌아요.', '한 해에 한 칸씩 … 거의 다 왔어요!'];
 const Y_MIN = 1500, Y_MAX = 2099;
 function wheelGV() {
 const a = P.anim; if (!a) return P.gv;
